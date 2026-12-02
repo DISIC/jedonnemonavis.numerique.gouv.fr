@@ -292,14 +292,12 @@ const ProductCard = ({
 						e.preventDefault();
 						if (isFavorite) {
 							deleteFavorite.mutate({
-								product_id: product.id,
-								user_id: userId
+								product_id: product.id
 							});
 							push(['trackEvent', 'BO - Product', `Set-Favorite`]);
 						} else {
 							createFavorite.mutate({
-								product_id: product.id,
-								user_id: userId
+								product_id: product.id
 							});
 							push(['trackEvent', 'BO - Product', `Unset-Favorite`]);
 						}

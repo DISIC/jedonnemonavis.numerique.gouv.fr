@@ -1,8 +1,9 @@
-import { FavoriteUncheckedCreateInputSchema } from '@/prisma/generated/zod';
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
 
-export const deleteFavoriteInputSchema = FavoriteUncheckedCreateInputSchema;
+export const deleteFavoriteInputSchema = z.object({
+	product_id: z.number().int()
+});
 
 export const deleteFavoriteMutation = async ({
 	ctx,
@@ -13,7 +14,7 @@ export const deleteFavoriteMutation = async ({
 }) => {
 	const deletedFavorites = await ctx.prisma.favorite.deleteMany({
 		where: {
-			user_id: input.user_id,
+			user_id: parseInt(ctx.session!.user.id),
 			product_id: input.product_id
 		}
 	});
