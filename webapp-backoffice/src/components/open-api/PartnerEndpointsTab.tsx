@@ -1,11 +1,8 @@
 import React from 'react';
 import { fr } from '@codegouvfr/react-dsfr';
 import dynamic from 'next/dynamic';
-import { SwaggerUIProps } from 'swagger-ui-react';
 
-const SwaggerUI = dynamic<SwaggerUIProps>(import('swagger-ui-react') as any, {
-	ssr: false
-});
+const SwaggerUI = dynamic(() => import('swagger-ui-react'), { ssr: false });
 import 'swagger-ui-react/swagger-ui.css';
 
 interface PartnerEndpointsTabProps {
