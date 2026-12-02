@@ -128,7 +128,7 @@ export const formatWhereAndOrder = (
 		else where.AND = andConditions;
 	}
 
-	let orderBy: Prisma.ReviewOrderByWithRelationAndSearchRelevanceInput[] = [
+	let orderBy: Prisma.ReviewOrderByWithRelationInput[] = [
 		{
 			created_at: 'asc'
 		}
