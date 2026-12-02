@@ -1,4 +1,8 @@
-import { limitedProcedure, publicProcedure, router } from '@/src/server/trpc';
+import {
+	limitedProcedure,
+	limitedUpdateProcedure,
+	router
+} from '@/src/server/trpc';
 import { createReviewInputSchema, createReviewMutation } from './create';
 import {
 	dynamicCreateReviewInputSchema,
@@ -20,7 +24,7 @@ export const reviewRouter = router({
 		.input(createReviewInputSchema)
 		.mutation(createReviewMutation),
 
-	insertOrUpdate: publicProcedure
+	insertOrUpdate: limitedUpdateProcedure
 		.input(insertOrUpdateReviewInputSchema)
 		.mutation(insertOrUpdateReviewMutation),
 
@@ -28,7 +32,7 @@ export const reviewRouter = router({
 		.input(dynamicCreateReviewInputSchema)
 		.mutation(dynamicCreateReviewMutation),
 
-	dynamicInsertOrUpdate: publicProcedure
+	dynamicInsertOrUpdate: limitedUpdateProcedure
 		.input(dynamicInsertOrUpdateReviewInputSchema)
 		.mutation(dynamicInsertOrUpdateReviewMutation)
 });

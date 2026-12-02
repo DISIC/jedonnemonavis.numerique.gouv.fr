@@ -54,9 +54,18 @@ export const reviewAnswerInputSchema = answerScalarsSchema.extend({
 
 export type ReviewAnswerInput = z.infer<typeof reviewAnswerInputSchema>;
 
+// Borne le nombre total de lignes écrites, réponses enfants comprises
 export const reviewAnswersInputSchema = boundedArray(
 	reviewAnswerInputSchema,
 	MAX_ANSWERS
+).refine(
+	answers =>
+		answers.reduce(
+			(total, answer) =>
+				total + 1 + (answer.child_answers?.createMany.data.length ?? 0),
+			0
+		) <= MAX_ANSWERS,
+	{ message: `Answers must contain at most ${MAX_ANSWERS} rows` }
 );
 
 export const dynamicAnswerInputSchema = z.object({
