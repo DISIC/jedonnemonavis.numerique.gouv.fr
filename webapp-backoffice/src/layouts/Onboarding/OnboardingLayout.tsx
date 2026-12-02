@@ -151,8 +151,6 @@ const OnboardingLayout = ({
 					<Button
 						id="button-account"
 						iconId={'fr-icon-logout-box-r-line'}
-						title={`Déconnexion`}
-						aria-label={`Déconnexion`}
 						priority="tertiary"
 						onClick={() => {
 							signOut();

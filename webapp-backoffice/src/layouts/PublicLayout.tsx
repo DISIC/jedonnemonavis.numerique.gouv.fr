@@ -331,8 +331,6 @@ export default function PublicLayout({ children, light }: PublicLayoutProps) {
 			>
 				<Button
 					iconId={'fr-icon-logout-box-r-line'}
-					title={`Déconnexion`}
-					aria-label={`Déconnexion`}
 					priority="tertiary"
 					onClick={() => {
 						signOut();
