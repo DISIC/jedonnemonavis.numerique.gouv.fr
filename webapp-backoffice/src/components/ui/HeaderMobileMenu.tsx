@@ -61,7 +61,7 @@ export default function HeaderMobileMenu({
 									target: '_blank',
 									rel: 'noopener noreferrer',
 									'aria-label': `${label} (nouvelle fenêtre)`
-							  }
+								}
 							: {})}
 						className={cx(fr.cx(iconId, 'fr-link--icon-left'), classes.link)}
 					>

@@ -48,8 +48,8 @@ export async function formatDynamicAnswer(
 		block.type_bloc === 'input_email'
 			? 'text'
 			: block.type_bloc === 'checkbox'
-			? 'checkbox'
-			: 'radio';
+				? 'checkbox'
+				: 'radio';
 
 	return {
 		field_code: (block as any).field_code || `block_${block.id}`,
@@ -182,7 +182,7 @@ export async function createOrUpdateAnswers(
 										review_created_at: review.created_at
 									}))
 								}
-						  }
+							}
 						: undefined,
 					review: {
 						connect: {
@@ -208,7 +208,7 @@ export async function createOrUpdateAnswers(
 								}
 							},
 							...formatAnswer
-					  })
+						})
 					: prisma.answer.create(formatAnswer)
 			).then(newAnswer => {
 				const {

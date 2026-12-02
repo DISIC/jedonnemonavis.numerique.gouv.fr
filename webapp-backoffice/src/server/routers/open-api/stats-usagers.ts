@@ -102,7 +102,7 @@ export const statsUsagersQuery = async ({
 			? existingForms
 			: existingForms.filter(form =>
 					authorized_products_ids.includes(form.product_id)
-			  );
+				);
 
 		authorizedFormIds = forms.map(f => f.id);
 		legacyProductIds = forms.filter(f => f.legacy).map(f => f.product_id);
@@ -113,8 +113,8 @@ export const statsUsagersQuery = async ({
 			product_ids.length > 0
 				? authorized_products_ids.filter(value => product_ids.includes(value))
 				: form_ids.length > 0
-				? []
-				: authorized_products_ids;
+					? []
+					: authorized_products_ids;
 		fetchParams.form_ids =
 			authorizedFormIds.length > 0 ? authorizedFormIds : undefined;
 	} else {
@@ -150,7 +150,7 @@ export const statsUsagersQuery = async ({
 						select: { product_id: true },
 						distinct: ['product_id']
 					})
-			  ).map(f => f.product_id)
+				).map(f => f.product_id)
 			: [];
 
 	const allRelevantProductIds = Array.from(

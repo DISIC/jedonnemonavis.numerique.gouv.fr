@@ -215,7 +215,7 @@ async function seed_users_products() {
 											create: buttons as Button[]
 										}
 									}
-							  ]
+								]
 							: [])
 					]
 				}

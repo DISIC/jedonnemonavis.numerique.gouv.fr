@@ -14,13 +14,7 @@ type SeedReviewArg = {
 		answer_text: string;
 		answer_item_id?: number;
 		intention?:
-			| 'very_good'
-			| 'good'
-			| 'medium'
-			| 'bad'
-			| 'very_bad'
-			| 'neutral'
-			| null;
+			'very_good' | 'good' | 'medium' | 'bad' | 'very_bad' | 'neutral' | null;
 		kind?: 'text' | 'checkbox' | 'radio';
 		parent_field_code?: string;
 	}>;
@@ -167,7 +161,7 @@ export const dbTasks = {
 						kind: ans.kind ?? 'text',
 						intention: ans.intention ?? null,
 						parent_answer_id: ans.parent_field_code
-							? parentMap.get(ans.parent_field_code) ?? null
+							? (parentMap.get(ans.parent_field_code) ?? null)
 							: null
 					}
 				});

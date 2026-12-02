@@ -128,7 +128,7 @@ function buildArchivedReviewRow(
 		parseArchivedAnswers(archived.answers),
 		formName,
 		archived.button_id
-			? buttonTitles.get(archived.button_id) ?? ''
+			? (buttonTitles.get(archived.button_id) ?? '')
 			: getInvalidButtonLabel(archived.requested_button_id)
 	);
 }
@@ -433,7 +433,7 @@ async function processExportJob(job: Job<ExportJobData>): Promise<void> {
 								id: { gt: cursor.id }
 							}
 						]
-				  }
+					}
 				: archivedWhere;
 
 			const archived = await prisma.archivedReview.findMany({

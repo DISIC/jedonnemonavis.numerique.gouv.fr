@@ -180,7 +180,7 @@ const OnboardingLayout = ({
 									anchor: '#onboarding-actions',
 									label: 'Actions du parcours'
 								}
-						  ]
+							]
 						: [])
 				]}
 			/>
@@ -222,8 +222,8 @@ const OnboardingLayout = ({
 							isLarge || isStepperLayout
 								? fr.breakpoints.values.xl
 								: isFullScreen
-								? '100%'
-								: fr.breakpoints.values.md
+									? '100%'
+									: fr.breakpoints.values.md
 					}}
 				>
 					{isStepperLayout ? (

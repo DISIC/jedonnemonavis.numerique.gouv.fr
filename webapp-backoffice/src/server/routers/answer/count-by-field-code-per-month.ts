@@ -54,7 +54,7 @@ export const countByFieldCodePerMonthQuery = async ({
 										field: 'answer_text_as_number'
 									}
 								}
-						  }
+							}
 						: undefined
 			}
 		},
@@ -86,7 +86,7 @@ export const countByFieldCodePerMonthQuery = async ({
 				value: countByFieldCodePerMonth.average_answer_text.value
 					? Number(
 							countByFieldCodePerMonth.average_answer_text.value.toFixed(1)
-					  )
+						)
 					: null,
 				name: countByFieldCodePerMonth.key_as_string
 			};

@@ -216,10 +216,10 @@ const ReviewsTab = (props: Props) => {
 		[archivedResults]
 	);
 
-	const reviews = showDeleted ? archivedReviews : reviewResults?.data ?? [];
+	const reviews = showDeleted ? archivedReviews : (reviewResults?.data ?? []);
 	const reviewsCountFiltered = showDeleted
-		? archivedResults?.metadata?.count ?? 0
-		: reviewResults?.metadata?.countFiltered ?? 0;
+		? (archivedResults?.metadata?.count ?? 0)
+		: (reviewResults?.metadata?.countFiltered ?? 0);
 	const reviewsCountAll = reviewResults?.metadata?.countAll ?? 0;
 	const reviewsCountDeleted = archivedResults?.metadata?.count ?? 0;
 	const canBrowseDeleted = isGlobalAdmin && reviewsCountDeleted > 0;
@@ -239,7 +239,7 @@ const ReviewsTab = (props: Props) => {
 					? 'Aucun résultat'
 					: `${reviewsCountFiltered} résultat${
 							reviewsCountFiltered > 1 ? 's' : ''
-					  } trouvé${reviewsCountFiltered > 1 ? 's' : ''}`
+						} trouvé${reviewsCountFiltered > 1 ? 's' : ''}`
 			);
 		}
 		prevFetchingRef.current = isFetchingReviews;
@@ -310,7 +310,7 @@ const ReviewsTab = (props: Props) => {
 						parsedParams,
 						buttons,
 						getFilterableBlocks(form)
-				  )
+					)
 				: undefined;
 
 		switch (currentExport.status) {
@@ -687,8 +687,8 @@ const ReviewsTab = (props: Props) => {
 								currentExport.isDownloadable
 									? 'fr-mt-2v'
 									: currentExport.status === 'processing'
-									? 'fr-mt-4v'
-									: undefined
+										? 'fr-mt-4v'
+										: undefined
 							)}
 						>
 							{currentExport.isDownloadable && (
@@ -984,7 +984,7 @@ const ReviewsTab = (props: Props) => {
 					selectedReview
 						? getFormConfigHelperFromDate(
 								selectedReview.created_at || new Date()
-						  )
+							)
 						: undefined
 				}
 				hasManyVersions={formConfigs.length > 0}
@@ -1002,7 +1002,7 @@ const ReviewsTab = (props: Props) => {
 					showDeleted && selectedReview
 						? archivedResults?.data.find(
 								a => a.original_review_id === selectedReview.id
-						  )?.archived_at
+							)?.archived_at
 						: undefined
 				}
 			/>

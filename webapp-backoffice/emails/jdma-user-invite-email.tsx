@@ -14,8 +14,8 @@ export const JdmaUserInviteEmail = ({
 	const accessType = productTitle
 		? `la démarche « ${productTitle} »`
 		: entityName
-		? `l'organisation « ${entityName} »`
-		: 'un service numérique';
+			? `l'organisation « ${entityName} »`
+			: 'un service numérique';
 
 	return (
 		<JdmaLayout baseUrl={baseUrl}>

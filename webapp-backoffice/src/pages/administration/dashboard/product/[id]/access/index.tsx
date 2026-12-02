@@ -31,11 +31,7 @@ interface Props {
 }
 
 export type AccessRightModalType =
-	| 'add'
-	| 'remove'
-	| 'switch'
-	| 'resend-email'
-	| 'reintegrate';
+	'add' | 'remove' | 'switch' | 'resend-email' | 'reintegrate';
 
 const modal = createModal({
 	id: 'user-product-modal',

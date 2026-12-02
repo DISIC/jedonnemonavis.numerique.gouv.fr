@@ -55,7 +55,7 @@ export const getCountsByFormQuery = async ({
 					product_id: product_id,
 					created_at: { gte: lastSeenReview[0].created_at }
 				}
-		  })
+			})
 		: 0;
 
 	const newCountsByForm: Record<string, number> = {};
@@ -80,8 +80,8 @@ export const getCountsByFormQuery = async ({
 		const lastSeenDate = lastSeenFormReview[0]
 			? lastSeenFormReview[0].created_at
 			: lastSeenReview[0]
-			? lastSeenReview[0].created_at
-			: null;
+				? lastSeenReview[0].created_at
+				: null;
 
 		if (lastSeenDate) {
 			const newCountForForm = await ctx.prisma.review.count({

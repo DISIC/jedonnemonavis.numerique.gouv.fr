@@ -179,13 +179,13 @@ const ButtonInstructionTab = ({
 						buttonStyle: finalButtonStyle,
 						button,
 						formTemplateButton
-				  })
+					})
 				: getButtonCode({
 						theme,
 						buttonStyle: finalButtonStyle,
 						button,
 						formTemplateButton
-				  });
+					});
 			return (
 				<Fragment key={theme}>
 					<div

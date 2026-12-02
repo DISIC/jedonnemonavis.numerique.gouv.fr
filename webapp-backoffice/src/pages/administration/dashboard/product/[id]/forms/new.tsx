@@ -108,8 +108,8 @@ const NewForm = (props: Props) => {
 
 		if (!product.forms || product.forms.length === 0) return templateTitle;
 
-		const existingTemplateForms = product.forms.filter(
-			f => (f.title ?? f.form_template.title)?.includes(templateTitle)
+		const existingTemplateForms = product.forms.filter(f =>
+			(f.title ?? f.form_template.title)?.includes(templateTitle)
 		);
 
 		if (existingTemplateForms.length === 0) return templateTitle;
@@ -434,8 +434,8 @@ const NewForm = (props: Props) => {
 					title: isEditingStep
 						? 'Modifier un formulaire'
 						: shouldShowStepper
-						? 'Étapier parcours de création'
-						: 'Générer un formulaire',
+							? 'Étapier parcours de création'
+							: 'Générer un formulaire',
 					confirmAction: handleSubmit(onSubmitCreateForm),
 					confirmText: isEditingStep ? 'Enregistrer et continuer' : undefined
 				};
@@ -499,7 +499,7 @@ const NewForm = (props: Props) => {
 			? getFormConfigurationTitle(
 					formTitle || selectedFormTemplate?.title || currentStepValues.title,
 					configStepTitle
-			  )
+				)
 			: currentStepValues.title;
 	const headTitle =
 		hasCreatedProduct && !shouldShowStepper

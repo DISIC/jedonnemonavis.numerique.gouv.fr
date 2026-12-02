@@ -163,8 +163,8 @@ const NewProduct = () => {
 	const pageTitle = isEditingStep
 		? 'Modifier un service numérique'
 		: shouldShowStepper
-		? 'Étapier parcours de création'
-		: 'Ajouter un service numérique';
+			? 'Étapier parcours de création'
+			: 'Ajouter un service numérique';
 
 	return (
 		<OnboardingLayout
@@ -229,7 +229,7 @@ const NewProduct = () => {
 										selectedEntityValue
 											? entityOptions.find(
 													option => option.value === selectedEntityValue
-											  )
+												)
 											: { label: '', value: undefined }
 									}
 									renderInput={params => (

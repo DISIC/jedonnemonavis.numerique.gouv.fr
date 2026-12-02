@@ -136,7 +136,7 @@ export default function PublicLayout({ children, light }: PublicLayoutProps) {
 						},
 						text: 'Connexion'
 					}
-			  ]
+				]
 			: [
 					isAdmin ? (
 						<Button
@@ -216,7 +216,7 @@ export default function PublicLayout({ children, light }: PublicLayoutProps) {
 						/>
 						Compte
 					</Button>
-			  ];
+				];
 
 	const helpMenu =
 		!session?.user || isAdmin ? null : (
@@ -241,7 +241,7 @@ export default function PublicLayout({ children, light }: PublicLayoutProps) {
 									target: '_blank',
 									rel: 'noopener noreferrer',
 									'aria-label': `${label} (nouvelle fenêtre)`
-							  }
+								}
 							: {})}
 						className={cx(
 							fr.cx('fr-px-4v', 'fr-py-3v', 'fr-text--sm'),

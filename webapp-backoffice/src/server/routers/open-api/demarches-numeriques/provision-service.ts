@@ -124,7 +124,7 @@ export const provisionServiceMutation = async ({
 					where: { form_id: existingForm.id, isDeleted: { not: true } },
 					orderBy: { id: 'asc' },
 					include: BUTTON_INCLUDE
-			  })
+				})
 			: null;
 
 		if (!existingForm || !existingButton) {
@@ -226,7 +226,7 @@ export const provisionServiceMutation = async ({
 					? {
 							form_template_button_id: defaultTemplateButton.id,
 							button_style: DEFAULT_BUTTON_STYLE
-					  }
+						}
 					: {})
 			},
 			include: BUTTON_INCLUDE

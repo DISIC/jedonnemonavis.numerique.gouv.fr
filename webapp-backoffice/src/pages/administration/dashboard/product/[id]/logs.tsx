@@ -99,8 +99,9 @@ const UserLogsPage = ({ product, ownRight }: Props) => {
 						<Tag
 							dismissible
 							className={cx(classes.tagFilter)}
-							title={`Retirer ${filtersLabel.find(f => f.value === action)
-								?.label}`}
+							title={`Retirer ${
+								filtersLabel.find(f => f.value === action)?.label
+							}`}
 							nativeButtonProps={{
 								onClick: () => {
 									const nextFilters: typeof filters = {

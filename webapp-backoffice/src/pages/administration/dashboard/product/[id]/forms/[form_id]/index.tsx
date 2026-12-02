@@ -276,7 +276,7 @@ const ProductFormPage = (props: Props) => {
 											? {
 													...router.query,
 													tab: tabSlug
-											  }
+												}
 											: restQuery
 								},
 								undefined,
@@ -298,7 +298,7 @@ const ProductFormPage = (props: Props) => {
 											tabId: 'stats',
 											label: 'Statistiques'
 										}
-								  ]
+									]
 								: []),
 							...(ownRight === 'carrier_admin'
 								? [
@@ -310,7 +310,7 @@ const ProductFormPage = (props: Props) => {
 											tabId: 'settings',
 											label: 'Paramètres'
 										}
-								  ]
+									]
 								: [])
 						]}
 					>

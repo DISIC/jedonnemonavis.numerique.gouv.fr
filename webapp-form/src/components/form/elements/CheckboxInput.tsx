@@ -46,7 +46,7 @@ export const CheckboxInput = (props: Props) => {
 					? value
 						? (opinion[sc.name] as any[]).filter(
 								field => !field.startsWith(value + '_')
-						  )
+							)
 						: []
 					: undefined;
 			});
@@ -57,7 +57,7 @@ export const CheckboxInput = (props: Props) => {
 				? value
 					? (opinion[cf.name] as any[]).filter(
 							field => !field.startsWith(value + '_')
-					  )
+						)
 					: []
 				: undefined;
 		});
@@ -111,11 +111,8 @@ export const CheckboxInput = (props: Props) => {
 
 		const displays =
 			formConfig?.form_config_displays
-				.filter(
-					fcd =>
-						formTemplateField?.options
-							.map(opt => opt.id)
-							.includes(fcd.parent_id)
+				.filter(fcd =>
+					formTemplateField?.options.map(opt => opt.id).includes(fcd.parent_id)
 				)
 				.map(fcd => {
 					const formTemplateOption = formTemplateField?.options.find(

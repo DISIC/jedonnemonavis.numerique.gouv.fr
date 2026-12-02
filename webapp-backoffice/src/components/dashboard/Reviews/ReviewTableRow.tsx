@@ -174,10 +174,10 @@ const ReviewTableRow = ({
 
 								{answer.field_code === 'satisfaction'
 									? displayIntention(answer.intention ?? 'neutral')
-									: formTemplateBlockOption?.alias ??
-									  formTemplateBlockOption?.label ??
-									  answer.answer_text ??
-									  ''}
+									: (formTemplateBlockOption?.alias ??
+										formTemplateBlockOption?.label ??
+										answer.answer_text ??
+										'')}
 							</Badge>
 						)}
 						{answer && !answer.intention && (

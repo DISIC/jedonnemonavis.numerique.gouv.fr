@@ -45,8 +45,8 @@ export const flushApiLog = async (entry: ApiLogEntry): Promise<void> => {
 		const responseBody = keepResponse
 			? truncate(scrubSecrets(response))
 			: policy.responseBody === 'summary'
-			? summarise(response)
-			: undefined;
+				? summarise(response)
+				: undefined;
 
 		await prisma.apiKeyLog.create({
 			data: {

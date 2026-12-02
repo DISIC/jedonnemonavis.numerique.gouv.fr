@@ -61,7 +61,7 @@ const FormBlockDisplay = (props: Props) => {
 								parent_id: block.id,
 								kind: 'block' as FormConfigKind
 							}
-					  ]
+						]
 					: [])
 			],
 			labels: configHelper.labels

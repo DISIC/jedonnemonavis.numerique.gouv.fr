@@ -69,12 +69,12 @@ const FormConfigVersionsDisplay = (props: FormConfigVersionsDisplayProps) => {
 						{index < formConfigs.length - 1
 							? `en vigueur du ${formatDateToFrenchString(
 									formConfig.created_at.toString()
-							  )} au ${formatDateToFrenchString(
+								)} au ${formatDateToFrenchString(
 									formConfigs[index + 1]?.created_at.toString()
-							  )}`
+								)}`
 							: `en vigueur à compter du ${formatDateToFrenchString(
 									formConfig.created_at.toString()
-							  )}`}
+								)}`}
 					</li>
 				))}
 			</ul>

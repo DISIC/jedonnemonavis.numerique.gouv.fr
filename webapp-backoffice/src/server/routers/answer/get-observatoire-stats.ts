@@ -98,12 +98,12 @@ export const getObservatoireStatsQuery = async ({
 								],
 								minimum_should_match: 1
 							}
-					  }
+						}
 					: {
 							term: {
 								form_id: form.id
 							}
-					  }
+						}
 			]
 		}
 	};
@@ -158,12 +158,12 @@ export const getObservatoireStatsQuery = async ({
 									],
 									minimum_should_match: 1
 								}
-						  }
+							}
 						: {
 								term: {
 									form_id: form.id
 								}
-						  }
+							}
 				]
 			}
 		},

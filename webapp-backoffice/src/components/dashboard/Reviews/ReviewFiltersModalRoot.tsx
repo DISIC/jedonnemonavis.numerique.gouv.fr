@@ -102,8 +102,8 @@ const ReviewFiltersModalRoot = (props: Props) => {
 			rating === '1'
 				? '1 (pas clair du tout)'
 				: rating === '5'
-				? '5 (très clair)'
-				: rating;
+					? '5 (très clair)'
+					: rating;
 		return {
 			label,
 			nativeInputProps: {

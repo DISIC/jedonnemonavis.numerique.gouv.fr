@@ -177,7 +177,7 @@ const FormLinkIntegrationPreview = ({
 															height={71}
 														/>
 													)
-											  })
+												})
 									};
 								}) || []
 						}

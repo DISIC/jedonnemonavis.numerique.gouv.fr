@@ -74,7 +74,7 @@ const ProductLayout = ({
 							href: `/administration/dashboard/product/${id}/api_keys`
 						}
 					}
-			  ]
+				]
 			: []),
 		{
 			text: "Historique d'activité",

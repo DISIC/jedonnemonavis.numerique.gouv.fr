@@ -79,7 +79,7 @@ export const MarkInputBlock = ({
 										rating === firstRating
 											? `${displayLabel}, ${
 													block.downLabel || 'Minimum'
-											  }, ${rating}`
+												}, ${rating}`
 											: undefined
 									}
 									checked={markValue === ratingOption.id}

@@ -143,7 +143,7 @@ const ProductButtonCard = (props: Props) => {
 							<p className={fr.cx('fr-mb-0', 'fr-mt-1v', 'fr-hint-text')}>
 								{button.deleted_at
 									? `Fermé le ${button.deleted_at.toLocaleDateString()}` +
-									  (button.delete_reason ? ` : ${button.delete_reason}` : '')
+										(button.delete_reason ? ` : ${button.delete_reason}` : '')
 									: button.description}
 							</p>
 						)}

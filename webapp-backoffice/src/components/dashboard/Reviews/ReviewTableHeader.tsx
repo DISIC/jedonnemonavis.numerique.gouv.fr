@@ -27,7 +27,7 @@ const ReviewTableHeader = (props: Props) => {
 			code: 'created_at'
 		},
 		...mainBlocks.map(block => ({
-			label: block.alias ? block.alias : block.label ?? '',
+			label: block.alias ? block.alias : (block.label ?? ''),
 			code: block.type_bloc || ''
 		})),
 		...(hasVerbatimBlock
@@ -36,7 +36,7 @@ const ReviewTableHeader = (props: Props) => {
 						label: 'Commentaire',
 						code: 'verbatim'
 					}
-			  ]
+				]
 			: [])
 	];
 

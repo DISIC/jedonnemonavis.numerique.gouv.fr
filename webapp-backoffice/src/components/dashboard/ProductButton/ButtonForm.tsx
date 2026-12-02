@@ -93,7 +93,8 @@ const ButtonForm = ({
 						}
 						hintText={
 							<span className={fr.cx('fr-hint-text')}>
-								Visible uniquement par vous et les autres membres de l’équipe.{' '}
+								Visible uniquement par vous et les autres membres de
+								l’équipe.{' '}
 							</span>
 						}
 						nativeInputProps={{

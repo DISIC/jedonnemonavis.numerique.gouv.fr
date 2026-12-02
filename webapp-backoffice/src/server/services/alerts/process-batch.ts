@@ -149,7 +149,7 @@ export async function processFormAlertBatch(formId: number): Promise<void> {
 				(withComments > 0
 					? `, dont ${withComments} avec ${
 							withComments === 1 ? 'commentaire' : 'commentaires'
-					  }.`
+						}.`
 					: '.') +
 				`\n\nVoir les nouvelles réponses : ${reviewsUrl}`;
 

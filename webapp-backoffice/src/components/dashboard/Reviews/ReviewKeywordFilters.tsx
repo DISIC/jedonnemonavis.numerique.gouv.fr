@@ -56,7 +56,7 @@ const ReviewKeywordFilters = (props: Props) => {
 	}, [isKeywordsLoading]);
 
 	const keywords =
-		isFilterChange && isKeywordsLoading ? [] : keywordsResults?.data ?? [];
+		isFilterChange && isKeywordsLoading ? [] : (keywordsResults?.data ?? []);
 
 	const handleLoadMore = () => {
 		push(['trackEvent', 'Product - Reviews', 'Load-More-Keywords']);

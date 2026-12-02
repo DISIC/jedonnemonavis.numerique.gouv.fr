@@ -54,10 +54,10 @@ export const areArrayEquals = (array1?: any[], array2?: any[]) => {
 type Serialized<T> = T extends Date
 	? string
 	: T extends Array<infer U>
-	? Array<Serialized<U>>
-	: T extends object
-	? { [K in keyof T]: Serialized<T[K]> }
-	: T;
+		? Array<Serialized<U>>
+		: T extends object
+			? { [K in keyof T]: Serialized<T[K]> }
+			: T;
 
 export const serializeData = <T>(obj: T): Serialized<T> => {
 	if (obj === null || obj === undefined) {

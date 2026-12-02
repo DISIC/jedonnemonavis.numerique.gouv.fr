@@ -264,7 +264,7 @@ export const reviewsListQuery = async ({
 								a.parent_answer,
 								a.parent_answer.answer_text
 							)
-					  }
+						}
 					: null
 			}))
 		};
