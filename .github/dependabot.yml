@@ -10,7 +10,7 @@ updates:
       interval: weekly
       day: monday
       timezone: Europe/Paris
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 7
     # Montées majeures du socle : à planifier, pas à recevoir en PR automatique
@@ -41,6 +41,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
+      # Suit la version majeure de next
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
     groups:
       next-react:
         patterns: ["next", "react", "react-dom", "@next/*", "eslint-config-next"]
@@ -48,6 +51,15 @@ updates:
         patterns: ["prisma", "@prisma/*"]
       trpc:
         patterns: ["@trpc/*"]
+      # Paquets dont les montées mineures demandent une recette dédiée
+      ui:
+        patterns: ["@codegouvfr/react-dsfr", "@mui/*", "@emotion/*", "tss-react"]
+      editeur:
+        patterns: ["slate", "slate-*"]
+      zod:
+        patterns: ["zod", "zod-prisma-types", "zod-to-json-schema"]
+      typescript:
+        patterns: ["typescript", "@types/*"]
       minor-patch:
         update-types: ["minor", "patch"]
         exclude-patterns:
@@ -59,6 +71,17 @@ updates:
           - "prisma"
           - "@prisma/*"
           - "@trpc/*"
+          - "@codegouvfr/react-dsfr"
+          - "@mui/*"
+          - "@emotion/*"
+          - "tss-react"
+          - "slate"
+          - "slate-*"
+          - "zod"
+          - "zod-prisma-types"
+          - "zod-to-json-schema"
+          - "typescript"
+          - "@types/*"
     commit-message:
       prefix: chore(deps)
 
