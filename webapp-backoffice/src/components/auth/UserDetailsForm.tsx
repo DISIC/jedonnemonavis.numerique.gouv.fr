@@ -108,8 +108,7 @@ const UserDetailsForm = ({ onCreated }: UserDetailsFormProps) => {
 			referralSource:
 				userDetails.referralSource === 'Autre (précisez)'
 					? customReferralSource || ''
-					: userDetails.referralSource,
-			userId: userId
+					: userDetails.referralSource
 		};
 		createUserDetails.mutate(detailsToSubmit);
 	};
