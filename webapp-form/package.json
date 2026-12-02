@@ -10,7 +10,7 @@
 		"build": "next build",
 		"start": "next start",
 		"startB": "next start -p 3001",
-		"postinstall": "prisma generate",
+		"postinstall": "rm -rf prisma/generated && prisma generate",
 		"lint": "prettier --check .",
 		"predev": "only-include-used-icons --silent",
 		"prebuild": "only-include-used-icons --silent",
