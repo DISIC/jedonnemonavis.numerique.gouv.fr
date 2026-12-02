@@ -170,6 +170,19 @@ const limiter = createTRPCStoreLimiter<typeof t>({
 	}
 });
 
+// Chaque étape du formulaire met à jour l'avis : plafond plus large que la création, qui reste à 5 par heure
+const updateLimiter = createTRPCStoreLimiter<typeof t>({
+	fingerprint: ctx => getClientIp(ctx.req),
+	windowMs: 60000,
+	max: 100,
+	onLimit: async retryAfter => {
+		throw new TRPCError({
+			code: 'TOO_MANY_REQUESTS',
+			message: `Too many requests, please try again later. ${retryAfter}`
+		});
+	}
+});
+
 const bypassLimiterForAllowedIps = t.middleware(async ({ ctx, next }) => {
 	const ip = getClientIp(ctx.req);
 
@@ -177,6 +190,15 @@ const bypassLimiterForAllowedIps = t.middleware(async ({ ctx, next }) => {
 		return next();
 	}
 	return limiter({ ctx, next });
+});
+
+const bypassUpdateLimiterForAllowedIps = t.middleware(async ({ ctx, next }) => {
+	const ip = getClientIp(ctx.req);
+
+	if (isIpAllowed(ip)) {
+		return next();
+	}
+	return updateLimiter({ ctx, next });
 });
 
 // Base router and middleware helpers
@@ -187,3 +209,7 @@ export const middleware = t.middleware;
 export const publicProcedure = t.procedure;
 
 export const limitedProcedure = t.procedure.use(bypassLimiterForAllowedIps);
+
+export const limitedUpdateProcedure = t.procedure.use(
+	bypassUpdateLimiterForAllowedIps
+);
