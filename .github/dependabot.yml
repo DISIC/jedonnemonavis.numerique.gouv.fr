@@ -1,0 +1,87 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /webapp-backoffice
+      - /webapp-form
+    # Le travail passe par staging ; les PR de sécurité visent toujours main
+    target-branch: staging
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    # Montées majeures du socle : à planifier, pas à recevoir en PR automatique
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "next-auth"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@trpc/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@mui/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "zod"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "i18next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "next-i18next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+    groups:
+      next-react:
+        patterns: ["next", "react", "react-dom", "@next/*", "eslint-config-next"]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      trpc:
+        patterns: ["@trpc/*"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "next"
+          - "react"
+          - "react-dom"
+          - "@next/*"
+          - "eslint-config-next"
+          - "prisma"
+          - "@prisma/*"
+          - "@trpc/*"
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: pip
+    directories:
+      - /helper-scripts/export-satisfaction-evolution
+      - /migration-scripts/fill-has-verbatim
+    target-branch: staging
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
