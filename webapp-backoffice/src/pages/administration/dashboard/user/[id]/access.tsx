@@ -350,10 +350,6 @@ const UserAccess: React.FC<Props> = props => {
 										handleAction('addSuperAdmin');
 										push(['trackEvent', 'Users', 'Set-Superadmin']);
 									}}
-									nativeButtonProps={{
-										'aria-label': 'Attribuer le rôle superadmin',
-										title: 'Attribuer le rôle superadmin'
-									}}
 								>
 									Passer en superadmin
 								</Button>
@@ -374,10 +370,6 @@ const UserAccess: React.FC<Props> = props => {
 								onClick={() => {
 									handleAction('removeSuperAdmin');
 									push(['trackEvent', 'Users', 'Unset-Superadmin']);
-								}}
-								nativeButtonProps={{
-									'aria-label': 'Retirer le rôle superadmin',
-									title: 'Retirer le rôle superadmin'
 								}}
 							>
 								Retirer le rôle superadmin à ce compte
