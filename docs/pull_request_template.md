@@ -1,21 +1,37 @@
-# Description
+<!-- Ticket : <lien Notion>, seulement si la PR répond à un ticket. Conventions : docs/agents/pr.md -->
 
-<!-- Veuillez fournir une description détaillée de votre pull request -->
+## Summary
 
-## Ticket(s) notion associé(s)
+<!-- Ce que la PR apporte, montré plutôt que raconté : diff-sketch, arbre d'appels, arbre de composants ou Mermaid. -->
 
-<!-- Mentionnez les numéros de tickets/issues liés à cette PR, ex: #123 -->
+## Evidence
 
-## Captures d'écran (si applicable)
+- **Avant :** <!-- capture, sortie ou test qui échoue -->
+  **Après :** <!-- capture, sortie ou test qui passe -->
+- Vérifié au clavier / focus visible : <!-- oui / non / à faire -->
 
-<!-- Ajoutez des captures d'écran si pertinent -->
+## Comment tester
 
-## Liste de vérification
+**Où :** <!-- en local sur la branche, puis staging après merge -->
+**Prérequis :** <!-- compte seedé, données à créer, worker à lancer -->
 
-<!-- Veuillez cocher toutes les cases applicables en remplaçant [ ] par [x] -->
+**Parcours :**
+1. <!-- action --> → <!-- résultat attendu -->
+2.
 
-- [ ] J'ai testé mes modifications localement
-- [ ] Les tests automatisés passent avec succès
-- [ ] J'ai ajouté des tests pour couvrir mes modifications / Mes modifications n'impactent pas les tests
-- [ ] J'ai mis à jour la documentation si nécessaire
-- [ ] J'ai vérifié l'accessibilité de mes modifications
+**Cas limites à essayer :**
+-
+
+## Points connus
+
+<!-- Problèmes vus et volontairement non traités ici, avec la raison. « Aucun » sinon. -->
+
+## Merge Danger
+
+**Porte :** <!-- double sens (revert simple) ou sens unique -->
+
+**Rayon d'impact :** <!-- un mot -->
+
+## Notes de déploiement
+
+<!-- SQL manuel de prisma/custom_migrations, variable d'env, ordre de déploiement… ou « Rien ». -->
