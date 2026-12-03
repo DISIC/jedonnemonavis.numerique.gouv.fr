@@ -394,7 +394,7 @@ const PublicStats = ({
 				{!!nbReviews
 					? `, auprès de ${formatNumberWithSpaces(
 							nbReviewsWithFilters
-					  )} internautes.`
+						)} internautes.`
 					: '.'}
 			</p>
 			<form

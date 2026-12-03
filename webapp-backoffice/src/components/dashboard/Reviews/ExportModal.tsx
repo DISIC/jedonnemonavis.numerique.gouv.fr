@@ -86,7 +86,7 @@ const ExportModal = (props: Props) => {
 						parsedParams,
 						buttons,
 						getFilterableBlocks(form)
-				  ),
+					),
 		[onlyDeleted, parsedParams, buttons, form]
 	);
 

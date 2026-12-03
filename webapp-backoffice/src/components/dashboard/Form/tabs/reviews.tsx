@@ -89,6 +89,13 @@ const ReviewsTab = (props: Props) => {
 		useState<ReviewPartialWithRelations | null>(null);
 	const rowRefsMap = React.useRef<Map<number, HTMLTableRowElement>>(new Map());
 
+	const focusRowButton = (reviewId: number) => {
+		rowRefsMap.current
+			.get(reviewId)
+			?.querySelector<HTMLButtonElement>('[data-review-action]')
+			?.focus();
+	};
+
 	const isGlobalAdmin = session?.user?.role.includes('admin') ?? false;
 
 	useEffect(() => {
@@ -209,10 +216,10 @@ const ReviewsTab = (props: Props) => {
 		[archivedResults]
 	);
 
-	const reviews = showDeleted ? archivedReviews : reviewResults?.data ?? [];
+	const reviews = showDeleted ? archivedReviews : (reviewResults?.data ?? []);
 	const reviewsCountFiltered = showDeleted
-		? archivedResults?.metadata?.count ?? 0
-		: reviewResults?.metadata?.countFiltered ?? 0;
+		? (archivedResults?.metadata?.count ?? 0)
+		: (reviewResults?.metadata?.countFiltered ?? 0);
 	const reviewsCountAll = reviewResults?.metadata?.countAll ?? 0;
 	const reviewsCountDeleted = archivedResults?.metadata?.count ?? 0;
 	const canBrowseDeleted = isGlobalAdmin && reviewsCountDeleted > 0;
@@ -232,7 +239,7 @@ const ReviewsTab = (props: Props) => {
 					? 'Aucun résultat'
 					: `${reviewsCountFiltered} résultat${
 							reviewsCountFiltered > 1 ? 's' : ''
-					  } trouvé${reviewsCountFiltered > 1 ? 's' : ''}`
+						} trouvé${reviewsCountFiltered > 1 ? 's' : ''}`
 			);
 		}
 		prevFetchingRef.current = isFetchingReviews;
@@ -303,7 +310,7 @@ const ReviewsTab = (props: Props) => {
 						parsedParams,
 						buttons,
 						getFilterableBlocks(form)
-				  )
+					)
 				: undefined;
 
 		switch (currentExport.status) {
@@ -381,7 +388,7 @@ const ReviewsTab = (props: Props) => {
 		if (firstReviewId === undefined) return;
 		shouldFocusFirstRowRef.current = false;
 		requestAnimationFrame(() => {
-			rowRefsMap.current.get(firstReviewId)?.focus();
+			focusRowButton(firstReviewId);
 		});
 	}, [isTableFetching, reviews]);
 
@@ -511,7 +518,7 @@ const ReviewsTab = (props: Props) => {
 		setSelectedReview(null);
 		if (lastViewedId !== undefined) {
 			requestAnimationFrame(() => {
-				rowRefsMap.current.get(lastViewedId)?.focus();
+				focusRowButton(lastViewedId);
 			});
 		}
 	};
@@ -680,8 +687,8 @@ const ReviewsTab = (props: Props) => {
 								currentExport.isDownloadable
 									? 'fr-mt-2v'
 									: currentExport.status === 'processing'
-									? 'fr-mt-4v'
-									: undefined
+										? 'fr-mt-4v'
+										: undefined
 							)}
 						>
 							{currentExport.isDownloadable && (
@@ -752,7 +759,7 @@ const ReviewsTab = (props: Props) => {
 				<div className={cx(classes.loaderContainer)}>
 					<Loader />
 				</div>
-			) : (nbReviews === 0 && !canBrowseDeleted) || buttons.length === 0 ? (
+			) : nbReviews === 0 && !canBrowseDeleted ? (
 				displayEmptyState()
 			) : (
 				<>
@@ -977,7 +984,7 @@ const ReviewsTab = (props: Props) => {
 					selectedReview
 						? getFormConfigHelperFromDate(
 								selectedReview.created_at || new Date()
-						  )
+							)
 						: undefined
 				}
 				hasManyVersions={formConfigs.length > 0}
@@ -995,7 +1002,7 @@ const ReviewsTab = (props: Props) => {
 					showDeleted && selectedReview
 						? archivedResults?.data.find(
 								a => a.original_review_id === selectedReview.id
-						  )?.archived_at
+							)?.archived_at
 						: undefined
 				}
 			/>

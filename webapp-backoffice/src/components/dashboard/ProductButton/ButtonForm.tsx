@@ -93,7 +93,8 @@ const ButtonForm = ({
 						}
 						hintText={
 							<span className={fr.cx('fr-hint-text')}>
-								Visible uniquement par vous et les autres membres de l’équipe.{' '}
+								Visible uniquement par vous et les autres membres de
+								l’équipe.{' '}
 							</span>
 						}
 						nativeInputProps={{
@@ -153,7 +154,7 @@ const ButtonForm = ({
 							},
 							illustration: (
 								<ImageWithFallback
-									alt={bsOption.alt_text || selectedFormTemplateButton?.label}
+									alt={buttonStylesMapping[bsOption.style].altText}
 									src={bsOption.image_url}
 									fallbackSrc={`/assets/buttons/button-${selectedFormTemplateButton.slug}-${bsOption.style}-light.svg`}
 									width={200}

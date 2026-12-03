@@ -33,7 +33,7 @@ const makeReview = (ctx: Ctx, dayOffset: number, slug: 'root' | 'bug') => ({
 						answer_text: `Bug ${dayOffset}`,
 						kind: 'text' as const
 					}
-			  ]
+				]
 			: [
 					{
 						field_code: 'satisfaction',
@@ -43,7 +43,7 @@ const makeReview = (ctx: Ctx, dayOffset: number, slug: 'root' | 'bug') => ({
 						intention: 'good' as const,
 						kind: 'radio' as const
 					}
-			  ]
+				]
 });
 
 const apiRequest = (
@@ -161,9 +161,9 @@ describe('OpenAPI GET /avis', () => {
 				expect(res.body.data).to.have.length(2);
 				res.body.data.forEach((r: any) => {
 					expect(r.has_verbatim).to.eq(true);
-					expect(
-						r.answers.some((a: any) => a.field_code === 'verbatim')
-					).to.eq(true);
+					expect(r.answers.some((a: any) => a.field_code === 'verbatim')).to.eq(
+						true
+					);
 				});
 			});
 		});
@@ -177,9 +177,9 @@ describe('OpenAPI GET /avis', () => {
 				expect(res.body.data).to.have.length(2);
 				res.body.data.forEach((r: any) => {
 					expect(r.has_verbatim).to.eq(false);
-					expect(
-						r.answers.some((a: any) => a.field_code === 'verbatim')
-					).to.eq(false);
+					expect(r.answers.some((a: any) => a.field_code === 'verbatim')).to.eq(
+						false
+					);
 				});
 			});
 		});

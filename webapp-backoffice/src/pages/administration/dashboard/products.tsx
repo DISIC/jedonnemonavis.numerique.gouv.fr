@@ -472,9 +472,7 @@ const DashBoard = () => {
 											value: filters.view,
 											onChange: event => {
 												const value = event.target.value as
-													| 'all'
-													| 'favorites'
-													| 'archived';
+													'all' | 'favorites' | 'archived';
 
 												updateFilters({
 													...filters,

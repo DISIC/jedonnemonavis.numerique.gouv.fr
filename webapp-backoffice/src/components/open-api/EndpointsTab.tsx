@@ -3,16 +3,13 @@ import { fr } from '@codegouvfr/react-dsfr';
 import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import { Accordion } from '@codegouvfr/react-dsfr/Accordion';
 import dynamic from 'next/dynamic';
-import { SwaggerUIProps } from 'swagger-ui-react';
 import {
 	FIELD_CODE_BOOLEAN_VALUES,
 	FIELD_CODE_DETAILS_VALUES,
 	FIELD_CODE_SMILEY_VALUES
 } from '@/src/utils/helpers';
 
-const SwaggerUI = dynamic<SwaggerUIProps>(import('swagger-ui-react') as any, {
-	ssr: false
-});
+const SwaggerUI = dynamic(() => import('swagger-ui-react'), { ssr: false });
 import 'swagger-ui-react/swagger-ui.css';
 
 interface EndpointsTabProps {
@@ -209,10 +206,10 @@ const EndpointsTab = ({ filterDoc, hasPath }: EndpointsTabProps) => {
 														)
 															? 'success'
 															: FIELD_CODE_BOOLEAN_VALUES.some(
-																	boolean => boolean.slug === code.slug
-															  )
-															? 'info'
-															: 'new'
+																		boolean => boolean.slug === code.slug
+																  )
+																? 'info'
+																: 'new'
 													}
 												>
 													{FIELD_CODE_SMILEY_VALUES.some(
@@ -220,10 +217,10 @@ const EndpointsTab = ({ filterDoc, hasPath }: EndpointsTabProps) => {
 													)
 														? 'Smiley'
 														: FIELD_CODE_BOOLEAN_VALUES.some(
-																boolean => boolean.slug === code.slug
-														  )
-														? 'Oui/Non'
-														: 'Texte'}
+																	boolean => boolean.slug === code.slug
+															  )
+															? 'Oui/Non'
+															: 'Texte'}
 												</Badge>
 											</td>
 										</tr>

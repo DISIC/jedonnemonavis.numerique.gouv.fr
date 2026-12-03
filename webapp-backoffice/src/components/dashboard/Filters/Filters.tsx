@@ -32,8 +32,7 @@ const dateShortcuts = [
 ] as const;
 
 export type DateShortcutName =
-	| (typeof dateShortcuts)[number]['name']
-	| undefined;
+	(typeof dateShortcuts)[number]['name'] | undefined;
 
 export type FilterSectionKey = keyof Pick<
 	Filters,

@@ -50,8 +50,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 	const homeLinkTitle = productTitle
 		? t('global.page_title', { product: productTitle })
 		: pageMetaTitleKey
-		? t(pageMetaTitleKey)
-		: t('global.home_link_title');
+			? t(pageMetaTitleKey)
+			: t('global.home_link_title');
 
 	const lang = (i18n?.language || 'fr') as Language;
 	const shouldShowLanguageSelector = !router.asPath.startsWith('/avis');
@@ -89,7 +89,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 						setLang={onToggleLanguageClick}
 					/>
 				</div>
-		  ]
+			]
 		: [];
 
 	const mobileQuickAccessItems: HeaderProps.QuickAccessItem[] =
@@ -114,7 +114,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 							&nbsp;-&nbsp;{fullNameByLang[lang_i]}
 						</>
 					)
-			  }))
+				}))
 			: [];
 
 	const quickAccesItems = (
@@ -195,6 +195,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 			<Footer
 				id="footer"
 				accessibility="non compliant"
+				domains={[
+					'info.gouv.fr',
+					'service-public.gouv.fr',
+					'legifrance.gouv.fr',
+					'data.gouv.fr'
+				]}
 				accessibilityLinkProps={{
 					href: '/accessibility'
 				}}

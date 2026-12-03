@@ -10,7 +10,7 @@ Seule la version en production, construite à partir de la branche `main`, est m
 
 **Ne créez pas d'issue publique, de pull request ni de discussion** pour une vulnérabilité : ce dépôt est public.
 
-Utilisez le [signalement privé de GitHub](https://github.com/DISIC/jedonnemonavis.numerique.gouv.fr/security/advisories/new) (onglet « Security » du dépôt), ou écrivez à **contact.jdma@design.numerique.gouv.fr** en commençant l'objet par `[SÉCURITÉ]`, en indiquant autant que possible :
+Utilisez le programme de signalement de la DINUM (<https://vdp.numerique.gouv.fr/>), le [signalement privé de GitHub](https://github.com/DISIC/jedonnemonavis.numerique.gouv.fr/security/advisories/new) (onglet « Security » du dépôt), ou écrivez à **contact.jdma@design.numerique.gouv.fr** en commençant l'objet par `[SÉCURITÉ]`, en indiquant autant que possible :
 
 - le composant concerné (backoffice, formulaire public, API partenaires, script d'intégration) et l'URL ou l'endpoint ;
 - une description de la vulnérabilité et de son impact ;

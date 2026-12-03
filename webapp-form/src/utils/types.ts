@@ -35,10 +35,10 @@ type RawFormWithElements = Prisma.FormGetPayload<typeof FormWithElementsQuery>;
 type DateToString<T> = T extends Date
 	? string
 	: T extends Array<infer U>
-	? Array<DateToString<U>>
-	: T extends object
-	? { [K in keyof T]: DateToString<T[K]> }
-	: T;
+		? Array<DateToString<U>>
+		: T extends object
+			? { [K in keyof T]: DateToString<T[K]> }
+			: T;
 
 export type FormWithElements = DateToString<RawFormWithElements>;
 
@@ -168,8 +168,8 @@ export interface ElkAnswer extends Prisma.AnswerUncheckedCreateInput {
 	product_name: string;
 	product_id: number;
 	form_id: number;
-	button_name: string;
-	button_id: number;
+	button_name: string | null;
+	button_id: number | null;
 	parent_field_code?: string;
 	parent_answer_item_id?: number;
 	created_at: Date;

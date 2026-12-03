@@ -52,8 +52,8 @@ export const createProductMutation = async ({
 			? JSON.parse(ctx.req.query.input as string)
 			: { defaultKey: 'defaultValue' }
 		: ctx.req.body && typeof ctx.req.body === 'string'
-		? JSON.parse(ctx.req.body)
-		: ctx.req.body || { defaultKey: 'defaultValue' };
+			? JSON.parse(ctx.req.body)
+			: ctx.req.body || { defaultKey: 'defaultValue' };
 
 	const action = actionMapping[trpcQueries[0]];
 	const input = inputObj[0] !== undefined ? inputObj[0] : {};

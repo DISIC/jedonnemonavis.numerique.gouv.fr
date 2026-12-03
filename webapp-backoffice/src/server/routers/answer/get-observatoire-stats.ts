@@ -98,12 +98,12 @@ export const getObservatoireStatsQuery = async ({
 								],
 								minimum_should_match: 1
 							}
-					  }
+						}
 					: {
 							term: {
 								form_id: form.id
 							}
-					  }
+						}
 			]
 		}
 	};
@@ -125,7 +125,7 @@ export const getObservatoireStatsQuery = async ({
 			count: {
 				terms: {
 					script:
-						'doc["field_code.keyword"].value + "#" + doc["answer_text.keyword"].value + "#" + doc["intention.keyword"].value',
+						'(doc["field_code.keyword"].size() != 0 ? doc["field_code.keyword"].value : "") + "#" + (doc["answer_text.keyword"].size() != 0 ? doc["answer_text.keyword"].value : "") + "#" + (doc["intention.keyword"].size() != 0 ? doc["intention.keyword"].value : "")',
 					size: 1000
 				}
 			}
@@ -158,12 +158,12 @@ export const getObservatoireStatsQuery = async ({
 									],
 									minimum_should_match: 1
 								}
-						  }
+							}
 						: {
 								term: {
 									form_id: form.id
 								}
-						  }
+							}
 				]
 			}
 		},

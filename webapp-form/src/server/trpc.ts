@@ -8,6 +8,7 @@ import SuperJSON from 'superjson';
 import { ZodError } from 'zod';
 import { getClientIp } from '../utils/clientIp';
 import prisma from '../utils/db';
+import { parseButtonId } from '../utils/tools';
 import crypto from 'crypto';
 import ipaddr from 'ipaddr.js';
 
@@ -18,10 +19,10 @@ export const createContext = async (opts: CreateNextContextOptions) => {
 		? {
 				ca: fs.readFileSync(caCrtPath),
 				rejectUnauthorized: false
-		  }
+			}
 		: {
 				rejectUnauthorized: false
-		  };
+			};
 
 	const elkClient = new ElkClient({
 		node: process.env.ES_ADDON_URI as string,
@@ -153,7 +154,7 @@ const limiter = createTRPCStoreLimiter<typeof t>({
 					ip_id: hashedIp,
 					ip_adress: transformIp(ip),
 					product_id: parseInt(product_id ?? '0'),
-					button_id: parseInt(button_id ?? '0'),
+					button_id: parseButtonId(button_id) ?? 0,
 					total_attempts: 5,
 					first_attempt: currentTime,
 					last_attempt: currentTime,
@@ -162,6 +163,19 @@ const limiter = createTRPCStoreLimiter<typeof t>({
 			});
 		}
 
+		throw new TRPCError({
+			code: 'TOO_MANY_REQUESTS',
+			message: `Too many requests, please try again later. ${retryAfter}`
+		});
+	}
+});
+
+// Chaque étape du formulaire met à jour l'avis : plafond plus large que la création, qui reste à 5 par heure
+const updateLimiter = createTRPCStoreLimiter<typeof t>({
+	fingerprint: ctx => getClientIp(ctx.req),
+	windowMs: 60000,
+	max: 100,
+	onLimit: async retryAfter => {
 		throw new TRPCError({
 			code: 'TOO_MANY_REQUESTS',
 			message: `Too many requests, please try again later. ${retryAfter}`
@@ -178,6 +192,15 @@ const bypassLimiterForAllowedIps = t.middleware(async ({ ctx, next }) => {
 	return limiter({ ctx, next });
 });
 
+const bypassUpdateLimiterForAllowedIps = t.middleware(async ({ ctx, next }) => {
+	const ip = getClientIp(ctx.req);
+
+	if (isIpAllowed(ip)) {
+		return next();
+	}
+	return updateLimiter({ ctx, next });
+});
+
 // Base router and middleware helpers
 export const router = t.router;
 export const middleware = t.middleware;
@@ -186,3 +209,7 @@ export const middleware = t.middleware;
 export const publicProcedure = t.procedure;
 
 export const limitedProcedure = t.procedure.use(bypassLimiterForAllowedIps);
+
+export const limitedUpdateProcedure = t.procedure.use(
+	bypassUpdateLimiterForAllowedIps
+);

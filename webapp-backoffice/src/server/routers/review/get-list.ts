@@ -13,7 +13,6 @@ export const getReviewListInputSchema = z.object({
 	product_id: z.number().optional(),
 	form_id: z.number().optional(),
 	shouldIncludeAnswers: z.boolean().optional().default(false),
-	mustHaveVerbatims: z.boolean().optional().default(false),
 	mustHaveVerbatimsOptimzed: z.boolean().optional().default(false),
 	sort: z.string().optional(),
 	search: z.string().optional(),
@@ -137,9 +136,9 @@ export const getReviewListQuery = async ({
 			!newReviews && input.start_date && input.end_date
 				? Prisma.sql`AND "created_at" >= ${new Date(
 						input.start_date
-				  )}::timestamp AND "created_at" <= ${new Date(
+					)}::timestamp AND "created_at" <= ${new Date(
 						input.end_date
-				  )}::timestamp`
+					)}::timestamp`
 				: Prisma.empty;
 
 		const matchingReviewIds: { review_id: number }[] = await ctx.prisma
@@ -190,7 +189,7 @@ export const getReviewListQuery = async ({
 										)
 									})
 								}
-						  }
+							}
 						: false
 				}
 			}),
@@ -214,7 +213,7 @@ export const getReviewListQuery = async ({
 								}
 							})
 						}
-				  })
+					})
 				: 0,
 			ctx.prisma.review.count({
 				where: {

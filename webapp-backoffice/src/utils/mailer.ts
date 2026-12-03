@@ -22,7 +22,7 @@ export async function sendMail(
 						user,
 						pass
 					}
-			  }
+				}
 			: {})
 	});
 

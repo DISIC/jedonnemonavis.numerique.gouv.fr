@@ -96,12 +96,11 @@ export const redisCommand = async <T>(
 
 		return await Promise.race([
 			run(client),
-			new Promise<T>(
-				(_, reject) =>
-					setTimeout(
-						() => reject(new Error('timeout')),
-						COMMAND_TIMEOUT_MS
-					).unref?.()
+			new Promise<T>((_, reject) =>
+				setTimeout(
+					() => reject(new Error('timeout')),
+					COMMAND_TIMEOUT_MS
+				).unref?.()
 			)
 		]);
 	} catch {

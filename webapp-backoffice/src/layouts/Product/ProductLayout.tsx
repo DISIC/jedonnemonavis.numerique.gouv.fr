@@ -74,7 +74,7 @@ const ProductLayout = ({
 							href: `/administration/dashboard/product/${id}/api_keys`
 						}
 					}
-			  ]
+				]
 			: []),
 		{
 			text: "Historique d'activité",
@@ -130,15 +130,13 @@ const ProductLayout = ({
 						'fr-mb-md-0'
 					)}
 				>
-					<div role="navigation">
-						<SideMenu
-							align="left"
-							aria-label="Menu latéral"
-							items={menuItems}
-							burgerMenuButtonText="Menu"
-							sticky
-						/>
-					</div>
+					<SideMenu
+						align="left"
+						aria-label="Menu latéral"
+						items={menuItems}
+						burgerMenuButtonText="Menu"
+						sticky
+					/>
 				</div>
 				<div
 					className={fr.cx(

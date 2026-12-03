@@ -24,6 +24,7 @@ import { Tabs } from '@codegouvfr/react-dsfr/Tabs';
 import { RightAccessStatus } from '@prisma/client';
 import { GetServerSideProps } from 'next';
 import { getToken } from 'next-auth/jwt';
+import { isAuthTokenValid } from '@/src/utils/proconnect';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -275,7 +276,7 @@ const ProductFormPage = (props: Props) => {
 											? {
 													...router.query,
 													tab: tabSlug
-											  }
+												}
 											: restQuery
 								},
 								undefined,
@@ -297,7 +298,7 @@ const ProductFormPage = (props: Props) => {
 											tabId: 'stats',
 											label: 'Statistiques'
 										}
-								  ]
+									]
 								: []),
 							...(ownRight === 'carrier_admin'
 								? [
@@ -309,7 +310,7 @@ const ProductFormPage = (props: Props) => {
 											tabId: 'settings',
 											label: 'Paramètres'
 										}
-								  ]
+									]
 								: [])
 						]}
 					>
@@ -532,10 +533,7 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		secret: process.env.JWT_SECRET
 	});
 
-	if (
-		!currentUserToken ||
-		(currentUserToken.exp as number) > new Date().getTime()
-	) {
+	if (!isAuthTokenValid(currentUserToken)) {
 		prisma.$disconnect();
 		return {
 			redirect: {

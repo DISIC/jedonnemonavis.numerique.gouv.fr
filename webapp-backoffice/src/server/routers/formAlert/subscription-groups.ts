@@ -24,7 +24,7 @@ export const buildAccessibleProductsWhere = (user: {
 								user_email: user.email,
 								status: { in: ['carrier_admin', 'carrier_user'] }
 							}
-					  }
+						}
 					: {}
 			},
 			{

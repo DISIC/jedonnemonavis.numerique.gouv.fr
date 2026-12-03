@@ -36,7 +36,7 @@ export const JdmaAlertEmail = ({
 				{nbReviewsWithComments > 0
 					? `, dont ${formatNumber(nbReviewsWithComments)} avec ${
 							nbReviewsWithComments === 1 ? 'commentaire' : 'commentaires'
-					  }.`
+						}.`
 					: '.'}
 			</Text>
 
