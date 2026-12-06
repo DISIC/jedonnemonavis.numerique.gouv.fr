@@ -1,5 +1,6 @@
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const getCountsByFormInputSchema = z.object({
 	product_id: z.number()
@@ -20,6 +21,13 @@ export const getCountsByFormQuery = async ({
 	input: z.infer<typeof getCountsByFormInputSchema>;
 }) => {
 	const { product_id } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		product_id,
+		authorizeCarrierUser: true
+	});
 
 	const countsByFormRaw = await ctx.prisma.review.groupBy({
 		by: ['form_id'],
