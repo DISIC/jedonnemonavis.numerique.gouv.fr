@@ -467,7 +467,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!isAuthTokenValid(currentUserToken)) {
-		prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -483,7 +482,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!currentUser) {
-		prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -492,24 +490,23 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		};
 	}
 
-	const hasAccessRightToProduct = await prisma.accessRight.findFirst({
-		where: {
-			user_email: currentUserToken.email as string,
-			product_id: parseInt(id as string),
-			status: {
-				in: ['carrier_admin', 'carrier_user']
+	const [hasAccessRightToProduct, hasAdminEntityRight] = await Promise.all([
+		prisma.accessRight.findFirst({
+			where: {
+				user_email: currentUserToken.email as string,
+				product_id: parseInt(id as string),
+				status: {
+					in: ['carrier_admin', 'carrier_user']
+				}
 			}
-		}
-	});
-
-	const hasAdminEntityRight = await prisma.adminEntityRight.findFirst({
-		where: {
-			user_email: currentUserToken.email as string,
-			entity_id: form.product.entity_id
-		}
-	});
-
-	prisma.$disconnect();
+		}),
+		prisma.adminEntityRight.findFirst({
+			where: {
+				user_email: currentUserToken.email as string,
+				entity_id: form.product.entity_id
+			}
+		})
+	]);
 
 	if (
 		!(

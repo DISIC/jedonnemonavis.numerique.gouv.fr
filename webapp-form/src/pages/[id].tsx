@@ -593,7 +593,6 @@ export const getServerSideProps: GetServerSideProps<{
 
 	const isXWikiLink = !buttonId && !isPreview;
 
-	await prisma.$connect();
 	let buttonFormId: number | undefined = undefined;
 	let isButtonDeleted: boolean = false;
 
@@ -601,7 +600,6 @@ export const getServerSideProps: GetServerSideProps<{
 		const parsedButtonId = parseInt(buttonId);
 
 		if (isNaN(parsedButtonId)) {
-			await prisma.$disconnect();
 			return {
 				notFound: true
 			};
@@ -628,7 +626,6 @@ export const getServerSideProps: GetServerSideProps<{
 			button.form.product_id !== parseInt(productId) ||
 			button.form.form_template.slug !== 'root'
 		) {
-			await prisma.$disconnect();
 			return {
 				notFound: true
 			};
@@ -704,7 +701,6 @@ export const getServerSideProps: GetServerSideProps<{
 			}
 		}
 	});
-	await prisma.$disconnect();
 
 	if (!product?.forms[0] || (!!formConfig && !isPreview)) {
 		return {
