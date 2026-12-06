@@ -42,7 +42,7 @@ const ExportModal = (props: Props) => {
 		hasExportsInProgress,
 		buttons
 	} = props;
-	const { data: session } = useSession({ required: true });
+	useSession({ required: true });
 	const modalOpen = useIsModalOpen(modal);
 	const { classes, cx } = useStyles();
 
@@ -64,7 +64,6 @@ const ExportModal = (props: Props) => {
 
 	const validateExport = () => {
 		createExport.mutate({
-			user_id: parseInt(session?.user?.id as string),
 			params: choice === 'filtered' ? params : '',
 			product_id: form.product_id,
 			form_id: form.id,

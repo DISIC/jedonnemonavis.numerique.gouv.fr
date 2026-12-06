@@ -1,5 +1,6 @@
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const setSubscriptionInputSchema = z.object({
 	form_id: z.number(),
@@ -15,6 +16,13 @@ export const setSubscriptionMutation = async ({
 }) => {
 	const userId = parseInt(ctx.session!.user.id);
 	const { form_id, enabled } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		form_id,
+		authorizeCarrierUser: true
+	});
 
 	const subscription = await ctx.prisma.$transaction(async tx => {
 		if (enabled) {

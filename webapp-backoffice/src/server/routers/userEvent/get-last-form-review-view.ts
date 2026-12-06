@@ -1,5 +1,6 @@
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const getLastFormReviewViewInputSchema = z.object({
 	product_id: z.number(),
@@ -14,6 +15,14 @@ export const getLastFormReviewViewQuery = async ({
 	input: z.infer<typeof getLastFormReviewViewInputSchema>;
 }) => {
 	const { product_id, form_id } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		product_id,
+		form_id,
+		authorizeCarrierUser: true
+	});
 
 	const lastSeenFormReview = await ctx.prisma.userEvent.findMany({
 		where: {

@@ -6,7 +6,6 @@ import { TRPCError } from '@trpc/server';
 import { checkRightToProceed } from '../product';
 
 export const createExportInputSchema = z.object({
-	user_id: z.number(),
 	params: z.string(),
 	product_id: z.number(),
 	form_id: z.number(),
@@ -25,6 +24,7 @@ export const createExportMutation = async ({
 		prisma: ctx.prisma,
 		session: ctx.session!,
 		product_id: input.product_id,
+		form_id: input.form_id,
 		authorizeCarrierUser: true
 	});
 
@@ -36,7 +36,11 @@ export const createExportMutation = async ({
 	}
 
 	const exportCsv = await ctx.prisma.export.create({
-		data: { ...input, status: 'idle' }
+		data: {
+			...input,
+			user_id: parseInt(ctx.session!.user.id),
+			status: 'idle'
+		}
 	});
 
 	await exportQueue.add(
