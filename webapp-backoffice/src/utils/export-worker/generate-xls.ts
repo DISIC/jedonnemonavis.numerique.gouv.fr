@@ -2,6 +2,12 @@ import ExcelJS from '@mui/x-internal-exceljs-fork';
 import type { Writable } from 'stream';
 import type { ReviewRow, TemplateColumn } from './generate-csv';
 
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+function sanitizeSpreadsheetCell(value: string): string {
+	return FORMULA_PREFIX.test(value) ? `'${value}` : value;
+}
+
 function formatReviewContent(content: string): string {
 	if (content.includes(' / ')) {
 		return '- ' + content.replace(/ ?\/ ?([a-zA-ZÀ-ÿ])/g, '\n- $1');
@@ -45,7 +51,7 @@ function setupSheet(
 		'Nom du formulaire',
 		"Lien d'intégration",
 		'Identifiant Avis',
-		...columns.map(c => c.label)
+		...columns.map(c => sanitizeSpreadsheetCell(c.label))
 	];
 
 	worksheet.columns = headers.map(h => ({
@@ -71,10 +77,13 @@ function writeReviewRow(
 ): void {
 	const rowValues: (string | number | Date | null)[] = [
 		review.review_created_at,
-		review.form_name,
-		review.button_name,
+		sanitizeSpreadsheetCell(review.form_name),
+		sanitizeSpreadsheetCell(review.button_name),
 		review.review_id,
-		...columns.map(col => formatReviewContent(review.answers[col.code] ?? ''))
+		...columns.map(col => {
+			const formatted = formatReviewContent(review.answers[col.code] ?? '');
+			return sanitizeSpreadsheetCell(formatted);
+		})
 	];
 
 	const dataRow = worksheet.addRow(rowValues);
