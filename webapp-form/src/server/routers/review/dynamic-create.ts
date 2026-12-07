@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { dynamicAnswersInputSchema, dynamicReviewInputSchema } from './schemas';
 import {
 	assertFormAcceptsReviews,
+	assertNoPersonalDataInAnswers,
 	createOrUpdateAnswers,
 	formatDynamicAnswer,
 	resolveReviewButton
@@ -26,6 +27,14 @@ export const dynamicCreateReviewMutation = async ({
 
 	const { form_template_id } = await assertFormAcceptsReviews(prisma, review);
 
+	const formattedAnswers = await Promise.all(
+		answers.map(answer =>
+			formatDynamicAnswer(prisma, answer, form_template_id)
+		)
+	);
+
+	assertNoPersonalDataInAnswers(formattedAnswers);
+
 	const newReview = await prisma.review.create({
 		data: {
 			...review,
@@ -48,12 +57,6 @@ export const dynamicCreateReviewMutation = async ({
 			update: { count: { increment: 1 } },
 			create: { button_id: newReview.button.id }
 		});
-
-	const formattedAnswers = await Promise.all(
-		answers.map(answer =>
-			formatDynamicAnswer(prisma, answer, form_template_id)
-		)
-	);
 
 	try {
 		await createOrUpdateAnswers(ctx, {
