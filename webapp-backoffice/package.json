@@ -85,7 +85,7 @@
 		"jose": "6.2.18",
 		"jsonwebtoken": "9.0.3",
 		"lodash": "4.18.1",
-		"match-sorter": "6.3.4",
+		"match-sorter": "8.3.2",
 		"next": "15.5.29",
 		"next-auth": "4.24.15",
 		"nodemailer": "10.6.3",
