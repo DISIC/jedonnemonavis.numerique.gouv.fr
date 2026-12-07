@@ -16,17 +16,31 @@ import type {
 
 export async function formatDynamicAnswer(
 	prisma: PrismaClient,
-	answer: DynamicAnswerInput
+	answer: DynamicAnswerInput,
+	expectedFormTemplateId?: number
 ): Promise<ReviewAnswerInput> {
 	const block = await prisma.formTemplateBlock.findUnique({
 		where: { id: answer.block_id },
-		include: { options: true }
+		include: {
+			options: true,
+			form_template_step: { select: { form_template_id: true } }
+		}
 	});
 
 	if (!block) {
 		throw new TRPCError({
 			code: 'NOT_FOUND',
 			message: `Block ${answer.block_id} not found`
+		});
+	}
+
+	if (
+		expectedFormTemplateId !== undefined &&
+		block.form_template_step.form_template_id !== expectedFormTemplateId
+	) {
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: `Block ${answer.block_id} does not belong to this form`
 		});
 	}
 
@@ -327,11 +341,12 @@ export async function assertReviewTargetsMatch(
 export async function assertFormAcceptsReviews(
 	prisma: PrismaClient,
 	review: DynamicReviewInput
-) {
+): Promise<{ form_template_id: number }> {
 	const form = await prisma.form.findUnique({
 		where: { id: review.form_id },
 		select: {
 			product_id: true,
+			form_template_id: true,
 			isDeleted: true,
 			product: { select: { status: true } },
 			form_template: { select: { slug: true } }
@@ -349,6 +364,8 @@ export async function assertFormAcceptsReviews(
 			code: 'BAD_REQUEST',
 			message: 'Form does not accept reviews for this product'
 		});
+
+	return { form_template_id: form.form_template_id };
 }
 
 export async function createReview(

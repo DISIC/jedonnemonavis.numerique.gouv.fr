@@ -24,7 +24,7 @@ export const dynamicCreateReviewMutation = async ({
 	const { prisma } = ctx;
 	const { review, answers } = input;
 
-	await assertFormAcceptsReviews(prisma, review);
+	const { form_template_id } = await assertFormAcceptsReviews(prisma, review);
 
 	const newReview = await prisma.review.create({
 		data: {
@@ -50,7 +50,9 @@ export const dynamicCreateReviewMutation = async ({
 		});
 
 	const formattedAnswers = await Promise.all(
-		answers.map(answer => formatDynamicAnswer(prisma, answer))
+		answers.map(answer =>
+			formatDynamicAnswer(prisma, answer, form_template_id)
+		)
 	);
 
 	try {
