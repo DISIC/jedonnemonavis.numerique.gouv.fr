@@ -90,6 +90,7 @@ export const authOptions: NextAuthOptions = {
 				const proconnectProfile = profile as ProconnectProfile;
 				token.email = proconnectProfile.email?.toLowerCase();
 				token.acr = proconnectProfile.acr;
+				token.id_token = account.id_token;
 			}
 			if (!isMfaAcr(token.acr)) {
 				throw new Error('MFA_REQUIRED');

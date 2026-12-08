@@ -22,6 +22,22 @@ export const isAuthTokenValid = (token: JWT | null): token is JWT =>
 	typeof token.exp === 'number' &&
 	token.exp * 1000 > Date.now();
 
+export const buildProConnectLogoutUrl = (
+	idToken: string,
+	state: string
+): string => {
+	const url = new URL(
+		`https://${process.env.PROCONNECT_DOMAIN}/api/v2/session/end`
+	);
+	url.searchParams.set('id_token_hint', idToken);
+	url.searchParams.set('state', state);
+	url.searchParams.set(
+		'post_logout_redirect_uri',
+		new URL('/login', process.env.NEXTAUTH_URL).toString()
+	);
+	return url.toString();
+};
+
 export const isProConnectNoticeVisible = (): boolean => {
 	const lastDay = process.env.PROCONNECT_NOTICE_UNTIL;
 	if (!lastDay || !/^\d{4}-\d{2}-\d{2}$/.test(lastDay)) return true;
