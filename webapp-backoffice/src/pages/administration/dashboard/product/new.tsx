@@ -16,7 +16,7 @@ import { Entity, Product } from '@prisma/client';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { tss } from 'tss-react/dsfr';
-import { useDebounce } from 'usehooks-ts';
+import { useDebounceValue } from 'usehooks-ts';
 
 type FormValues = Omit<Product, 'id' | 'urls' | 'created_at' | 'updated_at'>;
 
@@ -49,7 +49,7 @@ const NewProduct = () => {
 	} = useOnboarding();
 
 	const [search, _] = useState<string>('');
-	const debouncedSearch = useDebounce(search, 500);
+	const [debouncedSearch] = useDebounceValue(search, 500);
 	const [selectedEntityValue, setSelectedEntityValue] = useState<
 		number | undefined
 	>(createdProduct?.entity_id);
