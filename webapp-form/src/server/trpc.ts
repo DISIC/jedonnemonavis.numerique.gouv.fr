@@ -55,32 +55,71 @@ const transformIp = (ip: string) => {
 	return transformedIp;
 };
 
-const extractIdsFromUrl = (url: string) => {
-	const urlObj = new URL(url);
-	const pathParts = urlObj.pathname.split('/');
-	const product_id = pathParts[2] === 'avis' ? pathParts[3] : pathParts[2];
-	const button_id = urlObj.searchParams.get('button');
-	return [product_id, button_id];
+const extractIdsFromUrl = (
+	url?: string
+): [string | undefined, string | null] => {
+	if (!url) return [undefined, null];
+	try {
+		const urlObj = new URL(url);
+		const pathParts = urlObj.pathname.split('/');
+		const product_id = pathParts[2] === 'avis' ? pathParts[3] : pathParts[2];
+		const button_id = urlObj.searchParams.get('button');
+		return [product_id, button_id];
+	} catch {
+		return [undefined, null];
+	}
 };
 
-const allowedIps = (process.env.LIMITER_ALLOWED_IPS || '').split(',');
+const allowedIps = (process.env.LIMITER_ALLOWED_IPS || '')
+	.split(',')
+	.map(entry => entry.trim())
+	.filter(Boolean);
 
-function isIpAllowed(ip: string): boolean {
-	return allowedIps.some(allowedIp => {
-		if (allowedIp.includes('-')) {
-			const [startIp, endIp] = allowedIp.split('-');
-			const ipNum = ipToNumber(ip);
-			return ipNum >= ipToNumber(startIp) && ipNum <= ipToNumber(endIp);
-		}
-		return allowedIp === ip;
-	});
+function compareIpBytes(a: number[], b: number[]): number {
+	if (a.length !== b.length) return a.length - b.length;
+	for (let i = 0; i < a.length; i++) {
+		if (a[i] !== b[i]) return a[i] - b[i];
+	}
+	return 0;
 }
 
-function ipToNumber(ip: string): number {
-	return ipaddr
-		.parse(ip)
-		.toByteArray()
-		.reduce((acc, byte) => (acc << 8) + byte, 0);
+function isIpAllowed(ip: string): boolean {
+	if (!ip || !ipaddr.isValid(ip)) return false;
+
+	const parsedIp = ipaddr.process(ip);
+	const ipBytes = parsedIp.toByteArray();
+
+	return allowedIps.some(allowedIp => {
+		if (allowedIp.includes('-')) {
+			const [startIp, endIp] = allowedIp.split('-').map(part => part.trim());
+			if (
+				!startIp ||
+				!endIp ||
+				!ipaddr.isValid(startIp) ||
+				!ipaddr.isValid(endIp)
+			) {
+				return false;
+			}
+			const parsedStart = ipaddr.process(startIp);
+			const parsedEnd = ipaddr.process(endIp);
+			if (
+				parsedIp.kind() !== parsedStart.kind() ||
+				parsedIp.kind() !== parsedEnd.kind()
+			) {
+				return false;
+			}
+			return (
+				compareIpBytes(ipBytes, parsedStart.toByteArray()) >= 0 &&
+				compareIpBytes(ipBytes, parsedEnd.toByteArray()) <= 0
+			);
+		}
+		if (!ipaddr.isValid(allowedIp)) return allowedIp === ip;
+		const parsedAllowed = ipaddr.process(allowedIp);
+		return (
+			parsedIp.kind() === parsedAllowed.kind() &&
+			compareIpBytes(ipBytes, parsedAllowed.toByteArray()) === 0
+		);
+	});
 }
 
 const limiter = createTRPCStoreLimiter<typeof t>({
@@ -89,10 +128,12 @@ const limiter = createTRPCStoreLimiter<typeof t>({
 	max: 5,
 	onLimit: async (retryAfter, ctx) => {
 		const ip = getClientIp(ctx.req);
-		const referer = ctx.req.headers['referer'] || ctx.req.headers['referrer'];
+		const rawReferer =
+			ctx.req.headers['referer'] || ctx.req.headers['referrer'];
+		const referer = Array.isArray(rawReferer) ? rawReferer[0] : rawReferer;
 		const hashedIp = hashIp(ip);
 		const currentTime = new Date();
-		let [product_id, button_id] = extractIdsFromUrl(referer as string);
+		let [product_id, button_id] = extractIdsFromUrl(referer);
 
 		// Si l'URL est du type "clé", product_id est en fait le xwiki_id
 		if (referer?.includes('key=')) {
@@ -132,12 +173,12 @@ const limiter = createTRPCStoreLimiter<typeof t>({
 				data: {
 					ip_id: hashedIp,
 					ip_adress: transformIp(ip),
-					product_id: parseInt(product_id ?? '0'),
+					product_id: parseInt(product_id ?? '0') || 0,
 					button_id: parseButtonId(button_id) ?? 0,
 					total_attempts: 5,
 					first_attempt: currentTime,
 					last_attempt: currentTime,
-					url: referer as string
+					url: referer ?? ''
 				}
 			});
 		}

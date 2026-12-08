@@ -15,23 +15,29 @@ export type TemplateColumn = {
 	label: string;
 };
 
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+function sanitizeSpreadsheetCell(value: string): string {
+	return FORMULA_PREFIX.test(value) ? `'${value}` : value;
+}
+
 function buildHeader(columns: TemplateColumn[]): string[] {
 	return [
 		"Date de l'avis",
 		'Nom du formulaire',
 		"Lien d'intégration",
 		'Identifiant Avis',
-		...columns.map(c => c.label)
+		...columns.map(c => sanitizeSpreadsheetCell(c.label))
 	];
 }
 
 function buildCsvRow(review: ReviewRow, columns: TemplateColumn[]): string[] {
 	return [
 		review.review_created_at.toISOString().replace('T', ' ').substring(0, 19),
-		review.form_name,
-		review.button_name,
+		sanitizeSpreadsheetCell(review.form_name),
+		sanitizeSpreadsheetCell(review.button_name),
 		review.review_id,
-		...columns.map(c => review.answers[c.code] ?? '')
+		...columns.map(c => sanitizeSpreadsheetCell(review.answers[c.code] ?? ''))
 	];
 }
 

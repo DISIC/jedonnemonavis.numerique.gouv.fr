@@ -11,7 +11,7 @@ export const setTop250Mutation = async ({
 }) => {
 	const { form_ids } = input;
 
-	if (!ctx.user_api?.role.includes('admin')) {
+	if (!ctx.api_key?.scope.includes('admin')) {
 		throw new TRPCError({
 			code: 'UNAUTHORIZED',
 			message: 'You need to be admin to perform this action'

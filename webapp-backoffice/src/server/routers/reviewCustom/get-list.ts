@@ -1,5 +1,6 @@
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const getReviewCustomListInputSchema = z.object({
 	form_id: z.number(),
@@ -15,6 +16,13 @@ export const getReviewCustomListQuery = async ({
 	input: z.infer<typeof getReviewCustomListInputSchema>;
 }) => {
 	const { form_id } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		form_id,
+		authorizeCarrierUser: true
+	});
 
 	const reviews = await ctx.prisma.reviewCustom.findMany({
 		where: { form_id },

@@ -4,6 +4,10 @@ import { Client } from '@elastic/elasticsearch';
 import { ElkAnswer } from '@/src/utils/types';
 import { TRPCError } from '@trpc/server';
 import { isBlankTextAnswer, isValidButtonId } from '@/src/utils/tools';
+import {
+	hasPersonalData,
+	UNMASKED_FIELD_CODES
+} from '@/src/utils/personal-data';
 import { FormStepNames } from '@/src/pages/[id]';
 import { onReviewCreated } from '@/src/server/services/alerts/on-review-created';
 import type {
@@ -16,17 +20,31 @@ import type {
 
 export async function formatDynamicAnswer(
 	prisma: PrismaClient,
-	answer: DynamicAnswerInput
+	answer: DynamicAnswerInput,
+	expectedFormTemplateId?: number
 ): Promise<ReviewAnswerInput> {
 	const block = await prisma.formTemplateBlock.findUnique({
 		where: { id: answer.block_id },
-		include: { options: true }
+		include: {
+			options: true,
+			form_template_step: { select: { form_template_id: true } }
+		}
 	});
 
 	if (!block) {
 		throw new TRPCError({
 			code: 'NOT_FOUND',
 			message: `Block ${answer.block_id} not found`
+		});
+	}
+
+	if (
+		expectedFormTemplateId !== undefined &&
+		block.form_template_step.form_template_id !== expectedFormTemplateId
+	) {
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: `Block ${answer.block_id} does not belong to this form`
 		});
 	}
 
@@ -72,6 +90,27 @@ function pickAnswerScalars(answer: ReviewChildAnswerInput) {
 	};
 }
 
+function hasForbiddenPersonalData(answer: ReviewChildAnswerInput): boolean {
+	if (answer.kind !== 'text') return false;
+	if (UNMASKED_FIELD_CODES.has(answer.field_code)) return false;
+	return hasPersonalData(answer.answer_text);
+}
+
+export function assertNoPersonalDataInAnswers(answers: ReviewAnswerInput[]) {
+	const hasForbidden = answers.some(answer => {
+		if (hasForbiddenPersonalData(answer)) return true;
+		const children = answer.child_answers?.createMany.data;
+		return children ? children.some(hasForbiddenPersonalData) : false;
+	});
+
+	if (hasForbidden) {
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: 'Personal data is not allowed in answers'
+		});
+	}
+}
+
 export async function createOrUpdateAnswers(
 	ctx: { prisma: PrismaClient; elkClient: Client },
 	input: {
@@ -84,6 +123,7 @@ export async function createOrUpdateAnswers(
 	const { review, step_name } = input;
 
 	const answers = input.answers.filter(answer => !isBlankTextAnswer(answer));
+	assertNoPersonalDataInAnswers(answers);
 	const blankFieldCodes = input.answers
 		.filter(isBlankTextAnswer)
 		.map(answer => answer.field_code);
@@ -310,28 +350,40 @@ export async function assertReviewTargetsMatch(
 ) {
 	const button = await prisma.button.findUnique({
 		where: { id: review.button_id },
-		select: { form_id: true, form: { select: { product_id: true } } }
+		select: {
+			form_id: true,
+			form: {
+				select: {
+					product_id: true,
+					isDeleted: true,
+					product: { select: { status: true } }
+				}
+			}
+		}
 	});
 
 	if (
 		!button ||
 		button.form_id !== review.form_id ||
-		button.form.product_id !== review.product_id
+		button.form.product_id !== review.product_id ||
+		button.form.isDeleted ||
+		button.form.product.status === 'archived'
 	)
 		throw new TRPCError({
 			code: 'BAD_REQUEST',
-			message: 'Button does not belong to this form and product'
+			message: 'Form does not accept reviews for this product'
 		});
 }
 
 export async function assertFormAcceptsReviews(
 	prisma: PrismaClient,
 	review: DynamicReviewInput
-) {
+): Promise<{ form_template_id: number }> {
 	const form = await prisma.form.findUnique({
 		where: { id: review.form_id },
 		select: {
 			product_id: true,
+			form_template_id: true,
 			isDeleted: true,
 			product: { select: { status: true } },
 			form_template: { select: { slug: true } }
@@ -349,6 +401,8 @@ export async function assertFormAcceptsReviews(
 			code: 'BAD_REQUEST',
 			message: 'Form does not accept reviews for this product'
 		});
+
+	return { form_template_id: form.form_template_id };
 }
 
 export async function createReview(
@@ -362,6 +416,7 @@ export async function createReview(
 	const { review, answers } = input;
 
 	await assertReviewTargetsMatch(prisma, review);
+	assertNoPersonalDataInAnswers(answers);
 
 	const newReview = await prisma.review.create({
 		data: {

@@ -331,7 +331,7 @@ const isKeyAllowed = t.middleware(async ({ next, meta, ctx }) => {
 			// Coupure manuelle. Lue depuis la ligne déjà chargée, donc sans coût
 			// et sans dépendance à Redis : c'est le seul blocage qui reste
 			// disponible quand le cache est éteint.
-			if (checkApiKey.blocked_at) {
+			if (checkApiKey.blocked_at || checkApiKey.user?.active === false) {
 				markWouldBlock(ctx.req, 'key_blocked');
 
 				throw new TRPCError({

@@ -105,6 +105,7 @@ const AccessManagement = (props: Props) => {
 				entity_id: product?.entity_id || -1
 			},
 			{
+				enabled: Boolean(product?.entity_id),
 				initialData: {
 					data: [],
 					metadata: {
