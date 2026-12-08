@@ -277,6 +277,7 @@ export default function AvisPage({
 			insertOrUpdateReview.mutate({
 				review_id: review.id,
 				review_created_at: review.created_at,
+				user_id: userId,
 				answers: currentStepAnswers
 			});
 			return true;
@@ -289,6 +290,7 @@ export default function AvisPage({
 			insertOrUpdateReview.mutate({
 				review_id: identity.id,
 				review_created_at: identity.created_at,
+				user_id: userId,
 				answers: currentStepAnswers
 			});
 		}
