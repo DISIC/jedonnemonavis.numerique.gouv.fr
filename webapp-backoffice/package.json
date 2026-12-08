@@ -114,7 +114,7 @@
 		"typescript": "5.2.2",
 		"usehooks-ts": "2.9.1",
 		"zod": "3.25.76",
-		"zod-prisma-types": "3.3.11"
+		"zod-prisma-types": "3.1.8"
 	},
 	"overrides": {
 		"zod-prisma-types": {
