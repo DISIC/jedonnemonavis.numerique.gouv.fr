@@ -9,7 +9,8 @@ import { Notice } from '@codegouvfr/react-dsfr/Notice';
 import { SkipLinks } from '@codegouvfr/react-dsfr/SkipLinks';
 import { Menu, MenuItem } from '@mui/material';
 import { push } from '@socialgouv/matomo-next';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { logout } from '@/src/utils/logout';
 import router, { useRouter } from 'next/router';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { tss } from 'tss-react/dsfr';
@@ -333,8 +334,8 @@ export default function PublicLayout({ children, light }: PublicLayoutProps) {
 					iconId={'fr-icon-logout-box-r-line'}
 					priority="tertiary"
 					onClick={() => {
-						signOut();
 						push(['trackEvent', 'Account', 'Disconnect']);
+						logout();
 					}}
 				>
 					Se déconnecter

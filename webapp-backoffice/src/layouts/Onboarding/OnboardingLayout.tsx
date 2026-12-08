@@ -5,7 +5,8 @@ import { Header, HeaderProps } from '@codegouvfr/react-dsfr/Header';
 import SkipLinks from '@codegouvfr/react-dsfr/SkipLinks';
 import { Menu, MenuItem } from '@mui/material';
 import { push } from '@socialgouv/matomo-next';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { logout } from '@/src/utils/logout';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
@@ -153,8 +154,8 @@ const OnboardingLayout = ({
 						iconId={'fr-icon-logout-box-r-line'}
 						priority="tertiary"
 						onClick={() => {
-							signOut();
 							push(['trackEvent', 'Account', 'Disconnect']);
+							logout();
 						}}
 					>
 						Se déconnecter
