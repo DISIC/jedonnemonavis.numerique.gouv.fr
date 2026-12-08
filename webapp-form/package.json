@@ -66,7 +66,7 @@
 		"tss-react": "4.9.21",
 		"typescript": "5.9.3",
 		"uuid": "11.1.1",
-		"zod": "3.23.8",
+		"zod": "3.25.76",
 		"zod-prisma-types": "3.1.8"
 	},
 	"resolutions": {

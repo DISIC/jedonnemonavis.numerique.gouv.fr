@@ -113,12 +113,12 @@
 		"tsx": "4.23.15",
 		"typescript": "5.9.3",
 		"usehooks-ts": "3.1.1",
-		"zod": "3.23.8",
+		"zod": "3.25.76",
 		"zod-prisma-types": "3.1.8"
 	},
 	"overrides": {
 		"zod-prisma-types": {
-			"zod": "3.23.8"
+			"zod": "3.25.76"
 		},
 		"zod-to-json-schema": "3.22.4",
 		"next-auth": {
