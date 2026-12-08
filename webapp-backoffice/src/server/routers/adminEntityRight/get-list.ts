@@ -1,6 +1,5 @@
 import type { Context } from '@/src/server/trpc';
 import { Prisma } from '@prisma/client';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 
 export const getAdminEntityRightListInputSchema = z.object({
@@ -18,6 +17,7 @@ export const getAdminEntityRightListQuery = async ({
 }) => {
 	const { numberPerPage, page, entity_id } = input;
 	const session = ctx.session!;
+	let where: Prisma.AdminEntityRightWhereInput = { entity_id };
 
 	if (!session.user.role.includes('admin')) {
 		const [adminEntityRight, productAccessRight] = await Promise.all([
@@ -39,14 +39,9 @@ export const getAdminEntityRightListQuery = async ({
 		]);
 
 		if (!adminEntityRight && !productAccessRight) {
-			throw new TRPCError({
-				code: 'FORBIDDEN',
-				message: 'You do not have rights to access this entity'
-			});
+			where = { entity_id, user_email: { not: null } };
 		}
 	}
-
-	const where: Prisma.AdminEntityRightWhereInput = { entity_id };
 
 	const entities = await ctx.prisma.adminEntityRight.findMany({
 		where,
