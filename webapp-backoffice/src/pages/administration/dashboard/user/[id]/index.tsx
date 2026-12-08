@@ -48,7 +48,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!isAuthTokenValid(currentUserToken)) {
-		await prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -64,7 +63,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!currentUser) {
-		await prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -76,7 +74,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	const isAdmin = currentUser.role.includes('admin');
 
 	if (!isAdmin && currentUser.id !== focusedUser?.id) {
-		await prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -84,8 +81,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 			}
 		};
 	}
-
-	await prisma.$disconnect();
 
 	if (!focusedUser) {
 		return { notFound: true };

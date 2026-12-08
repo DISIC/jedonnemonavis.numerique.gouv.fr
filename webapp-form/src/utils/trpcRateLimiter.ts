@@ -5,28 +5,59 @@ type HitInfo = {
 	resetTime: Date;
 };
 
+const WINDOW_MS = 60 * 60 * 1000;
+const SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+const MAX_STORE_ENTRIES = 50_000;
+
 class MemoryStore {
 	private hits: Map<string, HitInfo>;
+	private lastSweepAt: number;
 
 	constructor() {
 		this.hits = new Map();
+		this.lastSweepAt = Date.now();
+	}
+
+	private prune(now: number): void {
+		if (
+			now - this.lastSweepAt >= SWEEP_INTERVAL_MS ||
+			this.hits.size >= MAX_STORE_ENTRIES
+		) {
+			this.lastSweepAt = now;
+			this.hits.forEach((entry, key) => {
+				if (now > entry.resetTime.getTime()) {
+					this.hits.delete(key);
+				}
+			});
+		}
+
+		// Si le plafond reste atteint après purge des expirés, évince les entrées les plus anciennes
+		while (this.hits.size >= MAX_STORE_ENTRIES) {
+			const oldestKey = this.hits.keys().next().value;
+			if (oldestKey === undefined) break;
+			this.hits.delete(oldestKey);
+		}
 	}
 
 	async increment(fingerPrint: string): Promise<HitInfo> {
 		const now = Date.now();
-		const resetTime = new Date(now + 60 * 60 * 1000); // now + 1 hour in milliseconds
+		this.prune(now);
 
-		const hitInfo = this.hits.get(fingerPrint) || { totalHits: 0, resetTime };
+		const resetTime = new Date(now + WINDOW_MS);
+		const existing = this.hits.get(fingerPrint);
 
-		if (now > hitInfo.resetTime.getTime()) {
-			// Reset the hit count if the window has passed
-			hitInfo.totalHits = 1;
-			hitInfo.resetTime = resetTime;
+		let hitInfo: HitInfo;
+		if (!existing || now > existing.resetTime.getTime()) {
+			hitInfo = { totalHits: 1, resetTime };
 		} else {
-			// Increment the hit count if within the window
-			hitInfo.totalHits += 1;
+			hitInfo = {
+				totalHits: existing.totalHits + 1,
+				resetTime: existing.resetTime
+			};
 		}
 
+		// Réinsère la clé en fin de Map pour maintenir l'ordre d'activité
+		this.hits.delete(fingerPrint);
 		this.hits.set(fingerPrint, hitInfo);
 		return hitInfo;
 	}

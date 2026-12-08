@@ -1,5 +1,5 @@
 import type { ExportJobData } from '@/src/lib/queue';
-import redis from '@/src/lib/redis';
+import { createRedisConnection } from '@/src/lib/redis';
 import { ReviewFiltersType } from '@/src/types/custom';
 import prisma from '@/src/utils/db';
 import {
@@ -350,15 +350,32 @@ async function processExportJob(job: Job<ExportJobData>): Promise<void> {
 	}
 
 	async function* streamReviewRows(): AsyncGenerator<ReviewRow> {
-		let offset = 0;
 		let retrieved = 0;
+		// Keyset pagination on (created_at, id) avoids O(N²) OFFSET scans on large exports
+		let cursor: { created_at: Date; id: number } | null = null;
 
 		// Date range in the WHERE clause lets PostgreSQL prune the partitioned review/answer tables
 		while (true) {
+			const pageWhere: Prisma.ReviewWhereInput = cursor
+				? {
+						AND: [
+							baseReviewWhere,
+							{
+								OR: [
+									{ created_at: { gt: cursor.created_at } },
+									{
+										created_at: cursor.created_at,
+										id: { gt: cursor.id }
+									}
+								]
+							}
+						]
+					}
+				: baseReviewWhere;
+
 			const reviews = await prisma.review.findMany({
-				where: baseReviewWhere,
-				orderBy: { created_at: 'asc' },
-				skip: offset,
+				where: pageWhere,
+				orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
 				take: PAGE_SIZE,
 				select: {
 					id: true,
@@ -370,10 +387,13 @@ async function processExportJob(job: Job<ExportJobData>): Promise<void> {
 
 			if (reviews.length === 0) break;
 
+			const pageStartDate = reviews[0].created_at;
+			const pageEndDate = reviews[reviews.length - 1].created_at;
+
 			const answerRows = await prisma.answer.findMany({
 				where: {
 					review_id: { in: reviews.map(r => r.id) },
-					review_created_at: { gte: startDate, lte: endDate }
+					review_created_at: { gte: pageStartDate, lte: pageEndDate }
 				},
 				orderBy: { id: 'asc' },
 				select: {
@@ -405,8 +425,9 @@ async function processExportJob(job: Job<ExportJobData>): Promise<void> {
 				);
 			}
 
+			const last = reviews[reviews.length - 1];
+			cursor = { created_at: last.created_at, id: last.id };
 			retrieved += reviews.length;
-			offset += PAGE_SIZE;
 
 			await reportStreamingProgress(retrieved);
 		}
@@ -579,7 +600,7 @@ export function startExportWorker(): void {
 	validateS3EnvVars();
 
 	const worker = new Worker<ExportJobData>('exports', processExportJob, {
-		connection: redis,
+		connection: createRedisConnection(),
 		concurrency: CONCURRENCY_LIMIT,
 		lockDuration: 3_600_000, // must exceed the longest possible export to prevent stale-job requeue
 		stalledInterval: 30_000

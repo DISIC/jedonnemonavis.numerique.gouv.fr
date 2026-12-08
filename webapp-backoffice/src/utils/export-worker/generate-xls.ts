@@ -121,7 +121,7 @@ export async function generateXlsStream(
 	const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({
 		stream: out,
 		useStyles: true,
-		useSharedStrings: true
+		useSharedStrings: false
 	});
 
 	let currentYear: number | null = null;

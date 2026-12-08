@@ -523,8 +523,6 @@ export const getServerSideProps: GetServerSideProps<AvisPageProps> = async ({
 		};
 	}
 
-	await prisma.$connect();
-
 	const form = await prisma.form.findUnique({
 		where: { id: formId },
 		include: {
@@ -560,8 +558,6 @@ export const getServerSideProps: GetServerSideProps<AvisPageProps> = async ({
 			}
 		}
 	});
-
-	await prisma.$disconnect();
 
 	if (
 		!form ||

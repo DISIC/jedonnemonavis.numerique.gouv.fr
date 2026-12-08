@@ -1,10 +1,7 @@
-import { Client as ElkClient } from '@elastic/elasticsearch';
 import { ApiKey, TypeAction } from '@prisma/client';
 import { TRPCError, inferAsyncReturnType, initTRPC } from '@trpc/server';
 import { CreateNextContextOptions } from '@trpc/server/adapters/next';
-import fs from 'fs';
 import { Session } from 'next-auth';
-import path from 'path';
 import SuperJSON from 'superjson';
 import { OpenApiMeta } from 'trpc-openapi';
 import { ZodError } from 'zod';
@@ -24,6 +21,7 @@ import { getPolicy } from './open-api-log/policy';
 import { getServerAuthSession } from '../pages/api/auth/[...nextauth]';
 import { UserWithAccessRight } from '../types/prismaTypesExtended';
 import prisma from '../utils/db';
+import elkClient from '../utils/elk';
 import { actionMapping } from '../utils/tools';
 import { getClientIp } from './utils/client-ip';
 import { consumeRateLimit } from './utils/rate-limit';
@@ -46,25 +44,6 @@ export const createContext = async (opts: CreateNextContextOptions) => {
 	const res = opts.res;
 	const user_api = null as UserWithAccessRight | null;
 	const api_key = null as ApiKey | null;
-
-	const caCrtPath = path.resolve(process.cwd(), './certs/ca/ca.crt');
-	const tlsOptions = fs.existsSync(caCrtPath)
-		? {
-				ca: fs.readFileSync(caCrtPath),
-				rejectUnauthorized: false
-			}
-		: {
-				rejectUnauthorized: false
-			};
-
-	const elkClient = new ElkClient({
-		node: process.env.ES_ADDON_URI as string,
-		auth: {
-			username: process.env.ES_ADDON_USER as string,
-			password: process.env.ES_ADDON_PASSWORD as string
-		},
-		tls: tlsOptions
-	});
 
 	return {
 		prisma,
