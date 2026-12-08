@@ -64,7 +64,7 @@
 		"@trpc/server": "10.45.4",
 		"@types/bcrypt": "5.0.2",
 		"@types/jsonwebtoken": "9.0.10",
-		"@types/node": "26.6.11",
+		"@types/node": "24.19.4",
 		"@types/pg": "8.23.1",
 		"@types/react": "18.2.21",
 		"@types/react-dom": "18.2.7",
