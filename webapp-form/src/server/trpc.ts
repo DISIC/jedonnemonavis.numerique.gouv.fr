@@ -1,38 +1,17 @@
 import { createTRPCStoreLimiter } from '@/src/utils/trpcRateLimiter';
-import { Client as ElkClient } from '@elastic/elasticsearch';
 import { TRPCError, inferAsyncReturnType, initTRPC } from '@trpc/server';
 import { CreateNextContextOptions } from '@trpc/server/adapters/next';
-import fs from 'fs';
-import path from 'path';
 import SuperJSON from 'superjson';
 import { ZodError } from 'zod';
 import { getClientIp } from '../utils/clientIp';
 import prisma from '../utils/db';
+import elkClient from '../utils/elk';
 import { parseButtonId } from '../utils/tools';
 import crypto from 'crypto';
 import ipaddr from 'ipaddr.js';
 
 // Create context with Prisma and NextAuth session
 export const createContext = async (opts: CreateNextContextOptions) => {
-	const caCrtPath = path.resolve(process.cwd(), './certs/ca/ca.crt');
-	const tlsOptions = fs.existsSync(caCrtPath)
-		? {
-				ca: fs.readFileSync(caCrtPath),
-				rejectUnauthorized: false
-			}
-		: {
-				rejectUnauthorized: false
-			};
-
-	const elkClient = new ElkClient({
-		node: process.env.ES_ADDON_URI as string,
-		auth: {
-			username: process.env.ES_ADDON_USER as string,
-			password: process.env.ES_ADDON_PASSWORD as string
-		},
-		tls: tlsOptions
-	});
-
 	return {
 		req: opts.req,
 		prisma,

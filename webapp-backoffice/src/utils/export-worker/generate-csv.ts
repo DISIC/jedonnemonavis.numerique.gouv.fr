@@ -1,4 +1,5 @@
 import { stringify } from 'csv-stringify';
+import { once } from 'events';
 import type { Writable } from 'stream';
 
 export type ReviewRow = {
@@ -46,9 +47,13 @@ export async function generateCsvStream(
 	const stringifier = stringify({ bom: false, escape_formulas: true });
 	stringifier.pipe(out, { end: false });
 
-	stringifier.write(buildHeader(columns));
+	if (!stringifier.write(buildHeader(columns))) {
+		await once(stringifier, 'drain');
+	}
 	for await (const review of reviews) {
-		stringifier.write(buildCsvRow(review, columns));
+		if (!stringifier.write(buildCsvRow(review, columns))) {
+			await once(stringifier, 'drain');
+		}
 	}
 
 	await new Promise<void>((resolve, reject) => {
