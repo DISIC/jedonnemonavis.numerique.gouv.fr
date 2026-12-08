@@ -104,6 +104,23 @@ export const initialFilterState: Filters = {
 	validatedSearch: ''
 };
 
+const getDefaultSharedFilters = (): Filters['sharedFilters'] => {
+	const { dateShortcut } = initialFilterState.sharedFilters;
+	const { startDate, endDate } = dateShortcut
+		? getDatesByShortCut(dateShortcut)
+		: { startDate: '', endDate: '' };
+	return {
+		...initialFilterState.sharedFilters,
+		currentStartDate: startDate,
+		currentEndDate: endDate
+	};
+};
+
+const getInitialFilterState = (): Filters => ({
+	...initialFilterState,
+	sharedFilters: getDefaultSharedFilters()
+});
+
 /**
  * Checks whether any of the filter slices that affect dashboard results
  * differ from their defaults. Ignores `sharedFilters.hasChanged` itself
@@ -132,7 +149,7 @@ export const hasAnyFilterChanged = (filters: Filters): boolean => {
 export const FiltersContextProvider: React.FC<FiltersContextProviderProps> = ({
 	children
 }) => {
-	const [filters, setFilters] = useState<Filters>(initialFilterState);
+	const [filters, setFilters] = useState<Filters>(getInitialFilterState);
 	const [scopedFormId, setScopedFormId] = useState<number | undefined>(
 		undefined
 	);
@@ -144,7 +161,7 @@ export const FiltersContextProvider: React.FC<FiltersContextProviderProps> = ({
 		}));
 	};
 
-	const clearFilters = () => setFilters(initialFilterState);
+	const clearFilters = () => setFilters(getInitialFilterState());
 
 	const resetSectionFilters = (
 		section: keyof Pick<
@@ -152,18 +169,10 @@ export const FiltersContextProvider: React.FC<FiltersContextProviderProps> = ({
 			'productActivityLogs' | 'productReviews' | 'productStats'
 		>
 	) => {
-		const defaultShortcut = initialFilterState.sharedFilters.dateShortcut;
-		const { startDate, endDate } = defaultShortcut
-			? getDatesByShortCut(defaultShortcut)
-			: { startDate: '', endDate: '' };
 		setFilters(prevFilters => ({
 			...prevFilters,
 			[section]: initialFilterState[section],
-			sharedFilters: {
-				...initialFilterState.sharedFilters,
-				currentStartDate: startDate,
-				currentEndDate: endDate
-			},
+			sharedFilters: getDefaultSharedFilters(),
 			currentPage: 1
 		}));
 	};
