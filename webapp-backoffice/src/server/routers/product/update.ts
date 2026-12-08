@@ -33,7 +33,6 @@ export const updateProductMutation = async ({
 					? normalizeString(product.title)
 					: undefined,
 			entity_id: product.entity_id,
-			urls: product.urls,
 			volume: product.volume
 		}
 	});

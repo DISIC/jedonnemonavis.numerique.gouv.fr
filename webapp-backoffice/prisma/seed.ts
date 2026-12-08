@@ -172,7 +172,6 @@ async function seed_users_products() {
 		await prisma.product.create({
 			data: {
 				title: product.title,
-				urls: product.urls,
 				entity: {
 					connect: {
 						name: randomEntity.name

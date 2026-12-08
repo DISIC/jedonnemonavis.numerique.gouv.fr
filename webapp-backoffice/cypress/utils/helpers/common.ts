@@ -96,13 +96,6 @@ export function selectEntity() {
 		.click();
 }
 
-export function addUrls(urls: string[]) {
-	urls.forEach((url, index) => {
-		if (index > 0) cy.contains('button', 'Ajouter un URL').click();
-		cy.get(`input[name="urls.${index}.value"]`).type(url);
-	});
-}
-
 export function fillSignupForm({
 	firstName = 'John',
 	lastName = 'Doe',

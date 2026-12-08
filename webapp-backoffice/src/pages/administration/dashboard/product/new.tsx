@@ -18,7 +18,7 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { tss } from 'tss-react/dsfr';
 import { useDebounceValue } from 'usehooks-ts';
 
-type FormValues = Omit<Product, 'id' | 'urls' | 'created_at' | 'updated_at'>;
+type FormValues = Omit<Product, 'id' | 'created_at' | 'updated_at'>;
 
 const mergeRefs =
 	<T,>(...refs: (React.Ref<T> | undefined)[]) =>

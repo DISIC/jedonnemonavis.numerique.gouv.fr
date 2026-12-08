@@ -472,7 +472,6 @@ model Product {
   entity_id       Int
   created_at      DateTime      @default(now())
   updated_at      DateTime      @updatedAt
-  urls            String[]
   volume          Int?
   xwiki_id        Int?          @unique
   accessRights    AccessRight[]

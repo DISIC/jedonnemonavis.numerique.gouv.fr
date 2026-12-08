@@ -967,8 +967,6 @@ export function computeItemFraction(
 	return Math.max(0, Math.min(1, raw));
 }
 
-export const isHttpUrl = (url: string): boolean => /^https?:\/\//i.test(url);
-
 export const getSafeCallbackUrl = (rawCallback: unknown): string => {
 	const defaultUrl = '/administration/dashboard/products';
 	if (typeof rawCallback !== 'string') {

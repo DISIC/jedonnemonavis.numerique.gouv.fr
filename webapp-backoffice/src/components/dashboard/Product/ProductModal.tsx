@@ -7,14 +7,12 @@ import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
 import Autocomplete from '@mui/material/Autocomplete';
 import { useAutocompleteCreateButton } from '@/src/components/ui/AutocompleteCreatePaper';
 import { Entity, Product } from '@prisma/client';
-import { push } from '@socialgouv/matomo-next';
 import { useRouter } from 'next/router';
 import React, { useEffect, useRef } from 'react';
 import {
 	Controller,
 	SubmitErrorHandler,
 	SubmitHandler,
-	useFieldArray,
 	useForm
 } from 'react-hook-form';
 import { tss } from 'tss-react/dsfr';
@@ -31,9 +29,7 @@ interface Props {
 	newCreatedEntity?: Entity;
 }
 
-type FormValues = Omit<Product, 'id' | 'urls' | 'created_at' | 'updated_at'> & {
-	urls: { value: string }[];
-};
+type FormValues = Omit<Product, 'id' | 'created_at' | 'updated_at'>;
 
 const FIELDS_FOCUS_ORDER: { name: keyof FormValues; selector: string }[] = [
 	{ name: 'title', selector: '#product-form input[name="title"]' },
@@ -73,20 +69,7 @@ const ProductModal = (props: Props) => {
 		reset,
 		formState: { errors }
 	} = useForm<FormValues>({
-		defaultValues: product
-			? { ...product, urls: product.urls.map(url => ({ value: url })) }
-			: savedTitle
-				? { title: savedTitle, urls: [{ value: '' }] }
-				: { urls: [{ value: '' }] }
-	});
-
-	const {
-		fields: urls,
-		append: appendUrl,
-		remove: removeUrl
-	} = useFieldArray({
-		control,
-		name: 'urls'
+		defaultValues: product ? product : savedTitle ? { title: savedTitle } : {}
 	});
 
 	const { data: entitiesResult, isLoading: isLoadingEntities } =
@@ -122,28 +105,20 @@ const ProductModal = (props: Props) => {
 	});
 
 	const onLocalSubmit: SubmitHandler<FormValues> = async data => {
-		const { urls, ...tmpProduct } = data;
-
-		const filteredUrls = urls
-			.filter(url => url.value !== '')
-			.map(url => url.value);
-
 		let productId;
 
 		if (product && product.id) {
 			await updateProduct.mutateAsync({
 				id: product.id,
 				product: {
-					title: tmpProduct.title,
-					entity_id: tmpProduct.entity_id,
-					urls: filteredUrls
+					title: data.title,
+					entity_id: data.entity_id
 				}
 			});
 		} else {
 			const savedProductResponse = await saveProductTmp.mutateAsync({
-				title: tmpProduct.title,
-				entity_id: tmpProduct.entity_id,
-				urls: filteredUrls
+				title: data.title,
+				entity_id: data.entity_id
 			});
 			productId = savedProductResponse.data.id;
 		}
@@ -177,40 +152,11 @@ const ProductModal = (props: Props) => {
 		}
 	});
 
-	const handleRemoveUrl = (index: number) => {
-		const shouldFocusPreviousUrl = index !== 0;
-		removeUrl(index);
-		if (shouldFocusPreviousUrl) {
-			const previousIndex = index - 1;
-			const previousInputRef = document.querySelector(
-				`input[name="urls.${previousIndex}.value"]`
-			) as HTMLInputElement | null;
-			if (previousInputRef) {
-				previousInputRef.focus();
-			}
-		}
-		push(['trackEvent', 'BO - Product', `Remove-URL`]);
-	};
-
-	const handleAppendUrl = () => {
-		appendUrl({ value: '' });
-		setTimeout(() => {
-			const newInputRef = document.querySelector(
-				`input[name="urls.${urls.length}.value"]`
-			) as HTMLInputElement | null;
-
-			if (newInputRef) {
-				newInputRef.focus();
-			}
-		}, 100);
-		push(['trackEvent', 'BO - Product', `Add-URL`]);
-	};
-
 	useEffect(() => {
 		if (product) {
-			reset({ ...product, urls: product.urls.map(url => ({ value: url })) });
+			reset(product);
 		} else {
-			reset({ title: '', entity_id: undefined, urls: [{ value: '' }] });
+			reset({ title: '', entity_id: undefined });
 		}
 	}, [product]);
 
@@ -375,31 +321,11 @@ const ProductModal = (props: Props) => {
 };
 
 const useStyles = tss.withName({ ProductModal }).create(() => ({
-	flexContainer: {
-		display: 'flex',
-		alignItems: 'center',
-		padding: '0.3rem 0'
-	},
-	innerButton: {
-		alignSelf: 'baseline',
-		marginTop: '0.5rem',
-		marginLeft: '1rem'
-	},
 	asterisk: {
 		color: fr.colors.decisions.text.default.error.default
 	},
 	autocomplete: {
 		width: '100%'
-	},
-	fieldset: {
-		ul: {
-			listStyle: 'none',
-			...fr.spacing('margin', { topBottom: 0, rightLeft: 0 }),
-			paddingLeft: 0,
-			width: '100%'
-		},
-		border: 'none',
-		padding: 0
 	}
 }));
 export default ProductModal;
