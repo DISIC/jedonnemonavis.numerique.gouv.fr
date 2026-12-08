@@ -18,7 +18,7 @@ import {
 	useForm
 } from 'react-hook-form';
 import { tss } from 'tss-react/dsfr';
-import { useDebounce } from 'usehooks-ts';
+import { useDebounceValue } from 'usehooks-ts';
 
 interface Props {
 	modal: CustomModalProps;
@@ -57,7 +57,7 @@ const ProductModal = (props: Props) => {
 		createLabel: 'Créer une nouvelle organisation'
 	});
 	const [search, _] = React.useState<string>('');
-	const debouncedSearch = useDebounce(search, 500);
+	const [debouncedSearch] = useDebounceValue(search, 500);
 	const router = useRouter();
 	const modalOpen = useIsModalOpen(modal);
 	const [selectedEntityValue, setSelectedEntityValue] = React.useState<
