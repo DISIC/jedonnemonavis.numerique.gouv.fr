@@ -126,6 +126,9 @@ export const authOptions: NextAuthOptions = {
 				email: proconnectProfile.email,
 				firstName: proconnectProfile.given_name,
 				lastName: proconnectProfile.usual_name
+			}).catch(error => {
+				console.error(error);
+				throw new Error('SIGNIN_FAILED');
 			});
 
 			if (!user) throw new Error('ACCOUNT_DISABLED');
