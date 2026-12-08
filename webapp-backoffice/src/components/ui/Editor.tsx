@@ -135,7 +135,6 @@ const Editor = (props: Props) => {
 			<Editable
 				className={cx(classes.editor)}
 				renderElement={renderElement}
-				maxLength={250}
 				renderLeaf={renderLeaf}
 				placeholder="Entrez du texte..."
 				aria-labelledby={getQuestionId(block)}
