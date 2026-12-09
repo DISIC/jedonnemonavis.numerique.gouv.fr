@@ -1,5 +1,5 @@
 import { Worker, type Job } from 'bullmq';
-import redis from '@/src/lib/redis';
+import { createRedisConnection } from '@/src/lib/redis';
 import type { FormAlertJobData } from '@/src/lib/queue';
 import { processFormAlertBatch } from '@/src/server/services/alerts/process-batch';
 
@@ -20,7 +20,7 @@ export function startAlertWorker(): void {
 	if (globalThis._alertWorker) return;
 
 	const worker = new Worker<FormAlertJobData>('form-alerts', processAlertJob, {
-		connection: redis,
+		connection: createRedisConnection(),
 		concurrency: CONCURRENCY_LIMIT,
 		lockDuration: 60_000,
 		stalledInterval: 30_000

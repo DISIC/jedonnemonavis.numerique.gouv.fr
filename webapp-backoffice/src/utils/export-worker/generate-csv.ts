@@ -1,4 +1,5 @@
 import { stringify } from 'csv-stringify';
+import { once } from 'events';
 import type { Writable } from 'stream';
 
 export type ReviewRow = {
@@ -14,23 +15,29 @@ export type TemplateColumn = {
 	label: string;
 };
 
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+function sanitizeSpreadsheetCell(value: string): string {
+	return FORMULA_PREFIX.test(value) ? `'${value}` : value;
+}
+
 function buildHeader(columns: TemplateColumn[]): string[] {
 	return [
 		"Date de l'avis",
 		'Nom du formulaire',
 		"Lien d'intégration",
 		'Identifiant Avis',
-		...columns.map(c => c.label)
+		...columns.map(c => sanitizeSpreadsheetCell(c.label))
 	];
 }
 
 function buildCsvRow(review: ReviewRow, columns: TemplateColumn[]): string[] {
 	return [
 		review.review_created_at.toISOString().replace('T', ' ').substring(0, 19),
-		review.form_name,
-		review.button_name,
+		sanitizeSpreadsheetCell(review.form_name),
+		sanitizeSpreadsheetCell(review.button_name),
 		review.review_id,
-		...columns.map(c => review.answers[c.code] ?? '')
+		...columns.map(c => sanitizeSpreadsheetCell(review.answers[c.code] ?? ''))
 	];
 }
 
@@ -46,9 +53,13 @@ export async function generateCsvStream(
 	const stringifier = stringify({ bom: false, escape_formulas: true });
 	stringifier.pipe(out, { end: false });
 
-	stringifier.write(buildHeader(columns));
+	if (!stringifier.write(buildHeader(columns))) {
+		await once(stringifier, 'drain');
+	}
 	for await (const review of reviews) {
-		stringifier.write(buildCsvRow(review, columns));
+		if (!stringifier.write(buildCsvRow(review, columns))) {
+			await once(stringifier, 'drain');
+		}
 	}
 
 	await new Promise<void>((resolve, reject) => {

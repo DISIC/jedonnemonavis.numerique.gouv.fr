@@ -2,6 +2,7 @@ import { omitPassword } from '@/src/server/routers/user/utils';
 import prisma from '@/src/utils/db';
 import { GetServerSideProps } from 'next';
 import { getToken } from 'next-auth/jwt';
+import { isAuthTokenValid } from '@/src/utils/proconnect';
 
 const AccountPage = () => {
 	return;
@@ -46,11 +47,7 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		secret: process.env.JWT_SECRET
 	});
 
-	if (
-		!currentUserToken ||
-		(currentUserToken.exp as number) < new Date().getTime() / 1000
-	) {
-		await prisma.$disconnect();
+	if (!isAuthTokenValid(currentUserToken)) {
 		return {
 			redirect: {
 				destination: '/',
@@ -66,7 +63,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!currentUser) {
-		await prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -78,7 +74,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	const isAdmin = currentUser.role.includes('admin');
 
 	if (!isAdmin && currentUser.id !== focusedUser?.id) {
-		await prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -86,8 +81,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 			}
 		};
 	}
-
-	await prisma.$disconnect();
 
 	if (!focusedUser) {
 		return { notFound: true };

@@ -18,7 +18,7 @@ export const deleteManyUsersMutation = async ({
 	const actor = ctx.session?.user?.email
 		? await ctx.prisma.user.findUnique({
 				where: { email: ctx.session.user.email }
-		  })
+			})
 		: null;
 
 	const deletedUser = await ctx.prisma.$transaction(async tx => {

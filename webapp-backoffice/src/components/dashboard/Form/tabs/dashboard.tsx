@@ -60,10 +60,7 @@ const DashboardTab = ({
 					data: [],
 					metadata: {
 						countFiltered: 0,
-						countAll: 0,
-						countNew: 0,
-						countForm1: 0,
-						countForm2: 0
+						countAll: 0
 					}
 				}
 			}

@@ -1,19 +1,10 @@
 import type { Context } from '@/src/server/trpc';
-import { actionMapping, isHttpUrl, normalizeString } from '@/src/utils/tools';
+import { actionMapping, normalizeString } from '@/src/utils/tools';
 import { z } from 'zod';
-
-const productUrlSchema = z
-	.string()
-	.trim()
-	.regex(/^[^\x00-\x1f\x7f]*$/)
-	.refine(url => !/^[a-z][a-z0-9+.-]*:/i.test(url) || isHttpUrl(url), {
-		message: 'URL must use http or https'
-	});
 
 export const productEditableFieldsSchema = z.object({
 	title: z.string().min(1),
 	entity_id: z.number(),
-	urls: z.array(productUrlSchema).optional(),
 	volume: z.number().int().nullable().optional()
 });
 
@@ -33,7 +24,6 @@ export const createProductMutation = async ({
 			title: productPayload.title,
 			title_formatted: normalizeString(productPayload.title),
 			entity_id: productPayload.entity_id,
-			urls: productPayload.urls,
 			volume: productPayload.volume,
 			accessRights: {
 				create: [
@@ -52,8 +42,8 @@ export const createProductMutation = async ({
 			? JSON.parse(ctx.req.query.input as string)
 			: { defaultKey: 'defaultValue' }
 		: ctx.req.body && typeof ctx.req.body === 'string'
-		? JSON.parse(ctx.req.body)
-		: ctx.req.body || { defaultKey: 'defaultValue' };
+			? JSON.parse(ctx.req.body)
+			: ctx.req.body || { defaultKey: 'defaultValue' };
 
 	const action = actionMapping[trpcQueries[0]];
 	const input = inputObj[0] !== undefined ? inputObj[0] : {};

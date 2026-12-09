@@ -7,10 +7,7 @@ import ImageWithFallback from '../../ui/ImageWithFallback';
 import { Loader } from '../../ui/Loader';
 
 type ModalAnimationPhase =
-	| 'idle'
-	| 'show-trigger'
-	| 'open-panel'
-	| 'close-panel';
+	'idle' | 'show-trigger' | 'open-panel' | 'close-panel';
 
 type ModalIntegrationPreviewProps = {
 	isActive: boolean;

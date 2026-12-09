@@ -28,7 +28,7 @@ import { Select } from '@codegouvfr/react-dsfr/Select';
 import { push } from '@socialgouv/matomo-next';
 import { Fragment, useEffect, useState } from 'react';
 import { tss } from 'tss-react/dsfr';
-import { useDebounce } from 'usehooks-ts';
+import { useDebounceValue } from 'usehooks-ts';
 
 export type PublicStatsForm = Omit<
 	ProductWithForms['forms'][number],
@@ -66,8 +66,8 @@ const PublicStats = ({
 	const [formId, setFormId] = useState<number>(0);
 	const [oldSectionExpanded, setOldSectionExpanded] = useState(false);
 
-	const debouncedStartDate = useDebounce<string>(startDate, 200);
-	const debouncedEndDate = useDebounce<string>(endDate, 200);
+	const [debouncedStartDate] = useDebounceValue<string>(startDate, 200);
+	const [debouncedEndDate] = useDebounceValue<string>(endDate, 200);
 
 	const form = forms.find(form => form.id === formId);
 	const formConfigs = form?.form_configs;
@@ -394,7 +394,7 @@ const PublicStats = ({
 				{!!nbReviews
 					? `, auprès de ${formatNumberWithSpaces(
 							nbReviewsWithFilters
-					  )} internautes.`
+						)} internautes.`
 					: '.'}
 			</p>
 			<form

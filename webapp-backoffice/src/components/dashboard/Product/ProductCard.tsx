@@ -123,9 +123,9 @@ const ProductCard = ({
 	const getFormReviewCount = (formId: number, legacy: boolean) =>
 		legacy
 			? (reviewsCountData?.countsByForm[formId.toString()] ?? 0) +
-			  (reviewsCountData?.countsByForm['1'] ?? 0) +
-			  (reviewsCountData?.countsByForm['2'] ?? 0)
-			: reviewsCountData?.countsByForm[formId.toString()] ?? 0;
+				(reviewsCountData?.countsByForm['1'] ?? 0) +
+				(reviewsCountData?.countsByForm['2'] ?? 0)
+			: (reviewsCountData?.countsByForm[formId.toString()] ?? 0);
 	const getFormNewReviewCount = (formId: number, legacy: boolean) =>
 		reviewsCountData?.newCountsByForm[formId.toString()] ?? 0;
 
@@ -292,14 +292,12 @@ const ProductCard = ({
 						e.preventDefault();
 						if (isFavorite) {
 							deleteFavorite.mutate({
-								product_id: product.id,
-								user_id: userId
+								product_id: product.id
 							});
 							push(['trackEvent', 'BO - Product', `Set-Favorite`]);
 						} else {
 							createFavorite.mutate({
-								product_id: product.id,
-								user_id: userId
+								product_id: product.id
 							});
 							push(['trackEvent', 'BO - Product', `Unset-Favorite`]);
 						}
@@ -528,7 +526,10 @@ const ProductCard = ({
 												<div className={cx(classes.formStatsWrapper)}>
 													<div className={classes.formStatsContent}>
 														<span
-															className={cx(fr.cx('fr-mr-2v'), classes.smallText)}
+															className={cx(
+																fr.cx('fr-mr-2v'),
+																classes.smallText
+															)}
 														>
 															Réponses déposées
 														</span>
@@ -719,7 +720,7 @@ const useStyles = tss.withName({ ProductCard }).create({
 		marginBottom: '1.5rem',
 		transition: 'all 0.2s ease-in-out',
 		':nth-of-type(2), :last-child': {
-			marginBottom: '0.5rem'
+			marginBottom: fr.spacing('3v')
 		},
 		'&:hover h3': {
 			textDecoration: 'underline'

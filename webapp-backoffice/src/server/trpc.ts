@@ -1,10 +1,7 @@
-import { Client as ElkClient } from '@elastic/elasticsearch';
 import { ApiKey, TypeAction } from '@prisma/client';
 import { TRPCError, inferAsyncReturnType, initTRPC } from '@trpc/server';
 import { CreateNextContextOptions } from '@trpc/server/adapters/next';
-import fs from 'fs';
 import { Session } from 'next-auth';
-import path from 'path';
 import SuperJSON from 'superjson';
 import { OpenApiMeta } from 'trpc-openapi';
 import { ZodError } from 'zod';
@@ -24,6 +21,7 @@ import { getPolicy } from './open-api-log/policy';
 import { getServerAuthSession } from '../pages/api/auth/[...nextauth]';
 import { UserWithAccessRight } from '../types/prismaTypesExtended';
 import prisma from '../utils/db';
+import elkClient from '../utils/elk';
 import { actionMapping } from '../utils/tools';
 import { getClientIp } from './utils/client-ip';
 import { consumeRateLimit } from './utils/rate-limit';
@@ -46,25 +44,6 @@ export const createContext = async (opts: CreateNextContextOptions) => {
 	const res = opts.res;
 	const user_api = null as UserWithAccessRight | null;
 	const api_key = null as ApiKey | null;
-
-	const caCrtPath = path.resolve(process.cwd(), './certs/ca/ca.crt');
-	const tlsOptions = fs.existsSync(caCrtPath)
-		? {
-				ca: fs.readFileSync(caCrtPath),
-				rejectUnauthorized: false
-		  }
-		: {
-				rejectUnauthorized: false
-		  };
-
-	const elkClient = new ElkClient({
-		node: process.env.ES_ADDON_URI as string,
-		auth: {
-			username: process.env.ES_ADDON_USER as string,
-			password: process.env.ES_ADDON_PASSWORD as string
-		},
-		tls: tlsOptions
-	});
 
 	return {
 		prisma,
@@ -218,8 +197,8 @@ const isAuthed = t.middleware(async ({ next, meta, ctx }) => {
 							? JSON.parse(ctx.req.query.input as string)
 							: { defaultKey: 'defaultValue' }
 						: ctx.req.body && typeof ctx.req.body === 'string'
-						? JSON.parse(ctx.req.body)
-						: ctx.req.body || { defaultKey: 'defaultValue' };
+							? JSON.parse(ctx.req.body)
+							: ctx.req.body || { defaultKey: 'defaultValue' };
 
 					const action = actionMapping[query];
 					const input = inputObj[index] !== undefined ? inputObj[index] : {};
@@ -352,7 +331,7 @@ const isKeyAllowed = t.middleware(async ({ next, meta, ctx }) => {
 			// Coupure manuelle. Lue depuis la ligne déjà chargée, donc sans coût
 			// et sans dépendance à Redis : c'est le seul blocage qui reste
 			// disponible quand le cache est éteint.
-			if (checkApiKey.blocked_at) {
+			if (checkApiKey.blocked_at || checkApiKey.user?.active === false) {
 				markWouldBlock(ctx.req, 'key_blocked');
 
 				throw new TRPCError({
@@ -386,8 +365,6 @@ export const middleware = t.middleware;
 // Unprotected procedure
 export const publicProcedure = t.procedure;
 
-// Les procédures publiques touchant à l'authentification (énumération de
-// comptes, envoi d'OTP, réinitialisation de mot de passe) sont limitées par IP.
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX = 20;
 

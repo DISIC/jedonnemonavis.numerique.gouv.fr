@@ -16,8 +16,32 @@ export const getAdminEntityRightListQuery = async ({
 	input: z.infer<typeof getAdminEntityRightListInputSchema>;
 }) => {
 	const { numberPerPage, page, entity_id } = input;
+	const session = ctx.session!;
+	let where: Prisma.AdminEntityRightWhereInput = { entity_id };
 
-	const where: Prisma.AdminEntityRightWhereInput = { entity_id };
+	if (!session.user.role.includes('admin')) {
+		const [adminEntityRight, productAccessRight] = await Promise.all([
+			ctx.prisma.adminEntityRight.findFirst({
+				where: {
+					entity_id,
+					user_email: session.user.email
+				},
+				select: { id: true }
+			}),
+			ctx.prisma.accessRight.findFirst({
+				where: {
+					user_email: session.user.email,
+					status: { in: ['carrier_user', 'carrier_admin'] },
+					product: { entity_id }
+				},
+				select: { id: true }
+			})
+		]);
+
+		if (!adminEntityRight && !productAccessRight) {
+			where = { entity_id, user_email: { not: null } };
+		}
+	}
 
 	const entities = await ctx.prisma.adminEntityRight.findMany({
 		where,

@@ -1,10 +1,13 @@
-import { UserDetailsUncheckedCreateInputSchema } from '@/prisma/generated/zod';
+import { UserDesignLevelSchema } from '@/prisma/generated/zod';
 import type { Context } from '@/src/server/trpc';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 
-export const createUserDetailsInputSchema =
-	UserDetailsUncheckedCreateInputSchema;
+export const createUserDetailsInputSchema = z.object({
+	jobTitle: z.string().nullish(),
+	referralSource: z.string(),
+	level: UserDesignLevelSchema
+});
 
 export const createUserDetailsMutation = async ({
 	ctx,
@@ -20,7 +23,7 @@ export const createUserDetailsMutation = async ({
 		});
 	}
 	const createdUserDetails = await ctx.prisma.userDetails.create({
-		data: input
+		data: { ...input, userId: parseInt(ctx.session!.user.id) }
 	});
 	return { data: createdUserDetails };
 };

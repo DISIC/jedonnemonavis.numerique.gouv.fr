@@ -5,18 +5,18 @@ import { fr } from '@codegouvfr/react-dsfr';
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
 import Autocomplete from '@mui/material/Autocomplete';
+import { useAutocompleteCreateButton } from '@/src/components/ui/AutocompleteCreatePaper';
 import { Entity, Product } from '@prisma/client';
-import { push } from '@socialgouv/matomo-next';
 import { useRouter } from 'next/router';
 import React, { useEffect, useRef } from 'react';
 import {
 	Controller,
+	SubmitErrorHandler,
 	SubmitHandler,
-	useFieldArray,
 	useForm
 } from 'react-hook-form';
 import { tss } from 'tss-react/dsfr';
-import { useDebounce } from 'usehooks-ts';
+import { useDebounceValue } from 'usehooks-ts';
 
 interface Props {
 	modal: CustomModalProps;
@@ -29,9 +29,12 @@ interface Props {
 	newCreatedEntity?: Entity;
 }
 
-type FormValues = Omit<Product, 'id' | 'urls' | 'created_at' | 'updated_at'> & {
-	urls: { value: string }[];
-};
+type FormValues = Omit<Product, 'id' | 'created_at' | 'updated_at'>;
+
+const FIELDS_FOCUS_ORDER: { name: keyof FormValues; selector: string }[] = [
+	{ name: 'title', selector: '#product-form input[name="title"]' },
+	{ name: 'entity_id', selector: '#entity-select-autocomplete' }
+];
 
 const ProductModal = (props: Props) => {
 	const {
@@ -45,8 +48,12 @@ const ProductModal = (props: Props) => {
 		newCreatedEntity
 	} = props;
 	const { cx, classes } = useStyles();
+	const { autocompleteProps: createEntityProps } = useAutocompleteCreateButton({
+		onCreate: allowCreateEntity ? onNewEntity : undefined,
+		createLabel: 'Créer une nouvelle organisation'
+	});
 	const [search, _] = React.useState<string>('');
-	const debouncedSearch = useDebounce(search, 500);
+	const [debouncedSearch] = useDebounceValue(search, 500);
 	const router = useRouter();
 	const modalOpen = useIsModalOpen(modal);
 	const [selectedEntityValue, setSelectedEntityValue] = React.useState<
@@ -62,20 +69,7 @@ const ProductModal = (props: Props) => {
 		reset,
 		formState: { errors }
 	} = useForm<FormValues>({
-		defaultValues: product
-			? { ...product, urls: product.urls.map(url => ({ value: url })) }
-			: savedTitle
-			? { title: savedTitle, urls: [{ value: '' }] }
-			: { urls: [{ value: '' }] }
-	});
-
-	const {
-		fields: urls,
-		append: appendUrl,
-		remove: removeUrl
-	} = useFieldArray({
-		control,
-		name: 'urls'
+		defaultValues: product ? product : savedTitle ? { title: savedTitle } : {}
 	});
 
 	const { data: entitiesResult, isLoading: isLoadingEntities } =
@@ -111,27 +105,20 @@ const ProductModal = (props: Props) => {
 	});
 
 	const onLocalSubmit: SubmitHandler<FormValues> = async data => {
-		const { urls, ...tmpProduct } = data;
-
-		const filteredUrls = urls
-			.filter(url => url.value !== '')
-			.map(url => url.value);
-
 		let productId;
 
 		if (product && product.id) {
 			await updateProduct.mutateAsync({
 				id: product.id,
 				product: {
-					title: tmpProduct.title,
-					entity_id: tmpProduct.entity_id
+					title: data.title,
+					entity_id: data.entity_id
 				}
 			});
 		} else {
 			const savedProductResponse = await saveProductTmp.mutateAsync({
-				title: tmpProduct.title,
-				entity_id: tmpProduct.entity_id,
-				urls: filteredUrls
+				title: data.title,
+				entity_id: data.entity_id
 			});
 			productId = savedProductResponse.data.id;
 		}
@@ -148,46 +135,28 @@ const ProductModal = (props: Props) => {
 		modal.close();
 	};
 
+	const onLocalInvalid: SubmitErrorHandler<FormValues> = formErrors => {
+		const firstFieldInError = FIELDS_FOCUS_ORDER.find(
+			field => formErrors[field.name]
+		);
+		if (!firstFieldInError) return;
+
+		setTimeout(() => {
+			document.querySelector<HTMLElement>(firstFieldInError.selector)?.focus();
+		}, 0);
+	};
+
 	useIsModalOpen(modal, {
 		onConceal: () => {
 			reset();
 		}
 	});
 
-	const handleRemoveUrl = (index: number) => {
-		const shouldFocusPreviousUrl = index !== 0;
-		removeUrl(index);
-		if (shouldFocusPreviousUrl) {
-			const previousIndex = index - 1;
-			const previousInputRef = document.querySelector(
-				`input[name="urls.${previousIndex}.value"]`
-			) as HTMLInputElement | null;
-			if (previousInputRef) {
-				previousInputRef.focus();
-			}
-		}
-		push(['trackEvent', 'BO - Product', `Remove-URL`]);
-	};
-
-	const handleAppendUrl = () => {
-		appendUrl({ value: '' });
-		setTimeout(() => {
-			const newInputRef = document.querySelector(
-				`input[name="urls.${urls.length}.value"]`
-			) as HTMLInputElement | null;
-
-			if (newInputRef) {
-				newInputRef.focus();
-			}
-		}, 100);
-		push(['trackEvent', 'BO - Product', `Add-URL`]);
-	};
-
 	useEffect(() => {
 		if (product) {
-			reset({ ...product, urls: product.urls.map(url => ({ value: url })) });
+			reset(product);
 		} else {
-			reset({ title: '', entity_id: undefined, urls: [{ value: '' }] });
+			reset({ title: '', entity_id: undefined });
 		}
 	}, [product]);
 
@@ -222,7 +191,7 @@ const ProductModal = (props: Props) => {
 				},
 				{
 					doClosesModal: false,
-					onClick: handleSubmit(onLocalSubmit),
+					onClick: handleSubmit(onLocalSubmit, onLocalInvalid),
 					children:
 						product && product.id
 							? 'Sauvegarder'
@@ -293,15 +262,10 @@ const ProductModal = (props: Props) => {
 										noOptionsText="Aucune organisation trouvée"
 										sx={{ width: '100%' }}
 										options={entityOptions}
-										filterOptions={createFilterOptionsWithArgument(
-											allowCreateEntity
-										)}
+										{...createEntityProps}
+										filterOptions={createFilterOptionsWithArgument(false)}
 										onChange={(_, optionSelected) => {
-											if (optionSelected?.value === -1) {
-												onNewEntity();
-											} else {
-												setSelectedEntityValue(optionSelected?.value);
-											}
+											setSelectedEntityValue(optionSelected?.value);
 										}}
 										isOptionEqualToValue={option => option.value === value}
 										defaultValue={entityOptions.find(
@@ -311,7 +275,7 @@ const ProductModal = (props: Props) => {
 											selectedEntityValue
 												? entityOptions.find(
 														option => option.value === selectedEntityValue
-												  )
+													)
 												: { label: '', value: undefined }
 										}
 										renderInput={params => (
@@ -341,27 +305,8 @@ const ProductModal = (props: Props) => {
 											</div>
 										)}
 										renderOption={(props, option) => (
-											<li
-												{...props}
-												className={fr.cx(
-													option.value === -1 ? 'fr-p-0' : 'fr-p-3v'
-												)}
-											>
-												{option.value === -1 ? (
-													<div
-														className={cx(
-															classes.buttonSelect,
-															fr.cx('fr-p-3v')
-														)}
-													>
-														<span className={fr.cx('fr-mr-2v')}>
-															{option.label}
-														</span>
-														<i className={fr.cx('fr-icon-add-circle-line')} />
-													</div>
-												) : (
-													option.label
-												)}
+											<li {...props} className={fr.cx('fr-p-3v')}>
+												{option.label}
 											</li>
 										)}
 									/>
@@ -376,44 +321,11 @@ const ProductModal = (props: Props) => {
 };
 
 const useStyles = tss.withName({ ProductModal }).create(() => ({
-	flexContainer: {
-		display: 'flex',
-		alignItems: 'center',
-		padding: '0.3rem 0'
-	},
-	innerButton: {
-		alignSelf: 'baseline',
-		marginTop: '0.5rem',
-		marginLeft: '1rem'
-	},
 	asterisk: {
 		color: fr.colors.decisions.text.default.error.default
 	},
 	autocomplete: {
 		width: '100%'
-	},
-	fieldset: {
-		ul: {
-			listStyle: 'none',
-			...fr.spacing('margin', { topBottom: 0, rightLeft: 0 }),
-			paddingLeft: 0,
-			width: '100%'
-		},
-		border: 'none',
-		padding: 0
-	},
-	buttonSelect: {
-		color: 'white',
-		backgroundColor:
-			fr.colors.decisions.background.actionHigh.blueFrance.default,
-		display: 'flex',
-		justifyContent: 'center',
-		cursor: 'pointer',
-		i: {
-			['&::before']: {
-				'--icon-size': '1.1rem'
-			}
-		}
 	}
 }));
 export default ProductModal;

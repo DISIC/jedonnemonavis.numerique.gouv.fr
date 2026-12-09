@@ -2,6 +2,8 @@ import ExcelJS from '@mui/x-internal-exceljs-fork';
 import type { Writable } from 'stream';
 import type { ReviewRow, TemplateColumn } from './generate-csv';
 
+const TEXT_FORMAT = '@';
+
 function formatReviewContent(content: string): string {
 	if (content.includes(' / ')) {
 		return '- ' + content.replace(/ ?\/ ?([a-zA-ZÀ-ÿ])/g, '\n- $1');
@@ -60,6 +62,7 @@ function setupSheet(
 		cell.font = HEADER_FONT;
 		cell.fill = HEADER_FILL;
 		cell.border = THIN_BORDER;
+		cell.numFmt = TEXT_FORMAT;
 	});
 	headerRow.commit();
 }
@@ -86,6 +89,7 @@ function writeReviewRow(
 		cell.alignment = WRAP_ALIGNMENT;
 
 		const value = rowValues[colNumber - 1];
+		if (typeof value === 'string') cell.numFmt = TEXT_FORMAT;
 		if (value == null || colNumber <= FIXED_COLS) continue;
 
 		const lines = estimateLineCount(String(value), 50);
@@ -117,7 +121,7 @@ export async function generateXlsStream(
 	const workbook = new ExcelJS.stream.xlsx.WorkbookWriter({
 		stream: out,
 		useStyles: true,
-		useSharedStrings: true
+		useSharedStrings: false
 	});
 
 	let currentYear: number | null = null;

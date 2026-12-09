@@ -70,6 +70,7 @@ async function main() {
 			await Promise.all(getWLDPromises());
 			break;
 		case 'seedDemarchesNumeriques':
+			assertNotProduction();
 			await seed_demarches_numeriques(prisma);
 			break;
 		default:
@@ -171,7 +172,6 @@ async function seed_users_products() {
 		await prisma.product.create({
 			data: {
 				title: product.title,
-				urls: product.urls,
 				entity: {
 					connect: {
 						name: randomEntity.name
@@ -214,7 +214,7 @@ async function seed_users_products() {
 											create: buttons as Button[]
 										}
 									}
-							  ]
+								]
 							: [])
 					]
 				}

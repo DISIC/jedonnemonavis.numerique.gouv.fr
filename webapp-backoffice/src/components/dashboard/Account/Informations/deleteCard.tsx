@@ -8,7 +8,7 @@ import { createModal } from '@codegouvfr/react-dsfr/Modal';
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
 import OnConfirmModal from '@/src/components/ui/modal/OnConfirm';
 import { trpc } from '@/src/utils/trpc';
-import { signOut } from 'next-auth/react';
+import { logout } from '@/src/utils/logout';
 import { Controller, useForm } from 'react-hook-form';
 import Input from '@codegouvfr/react-dsfr/Input';
 import { router } from '@/src/server/trpc';
@@ -39,7 +39,7 @@ const DeleteCard = (props: Props) => {
 	const deleteUser = trpc.user.delete.useMutation({
 		onSuccess: () => {
 			if (isOwn) {
-				signOut();
+				logout();
 			} else {
 				router.push('/administration/dashboard/users');
 			}

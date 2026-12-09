@@ -1,5 +1,6 @@
 import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const setSubscriptionsForProductInputSchema = z.object({
 	product_id: z.number(),
@@ -15,6 +16,13 @@ export const setSubscriptionsForProductMutation = async ({
 }) => {
 	const userId = parseInt(ctx.session!.user.id);
 	const { product_id, enabled } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		product_id,
+		authorizeCarrierUser: true
+	});
 
 	const forms = await ctx.prisma.form.findMany({
 		where: { product_id, isDeleted: false },

@@ -58,7 +58,7 @@ export const getProductListQuery = async ({
 								user_email: contextUser.email,
 								status: { in: ['carrier_admin', 'carrier_user'] }
 							}
-					  }
+						}
 					: {}
 			},
 			{
@@ -68,7 +68,7 @@ export const getProductListQuery = async ({
 								some: {
 									user_email: contextUser.email
 								}
-						  }
+							}
 						: {}
 				}
 			}
@@ -176,7 +176,7 @@ export const getProductListQuery = async ({
 								take: remaining,
 								skip: 0,
 								include
-						  })
+							})
 						: [];
 
 				products = [...favorites, ...nonFavorites];

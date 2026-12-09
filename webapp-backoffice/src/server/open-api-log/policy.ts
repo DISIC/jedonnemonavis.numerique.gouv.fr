@@ -78,15 +78,10 @@ export const DEFAULT_POLICY: EndpointPolicy = {
 const MINUTE = 60_000;
 
 /**
- * TEMPORAIRE — recette produit.
- *
- * Ramène **tous** les plafonds à cette valeur, pour qu'ils soient atteignables à
- * la main pendant la recette. Les valeurs nominales restent écrites sur chaque
- * entrée : repasser cette constante à `null` les rétablit toutes.
- *
- * À retirer une fois la recette terminée.
+ * Surcharge de recette éventuelle : laisser à `null` pour appliquer les
+ * plafonds nominaux définis sur chaque entrée ci-dessous.
  */
-const RECETTE_MAX: number | null = 5;
+const RECETTE_MAX: number | null = null;
 
 const perMinute = (nominal: number): RateLimit => ({
 	max: RECETTE_MAX ?? nominal,

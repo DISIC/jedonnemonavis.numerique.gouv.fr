@@ -5,7 +5,8 @@ import { Header, HeaderProps } from '@codegouvfr/react-dsfr/Header';
 import SkipLinks from '@codegouvfr/react-dsfr/SkipLinks';
 import { Menu, MenuItem } from '@mui/material';
 import { push } from '@socialgouv/matomo-next';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
+import { logout } from '@/src/utils/logout';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
@@ -14,6 +15,7 @@ import { tss } from 'tss-react/dsfr';
 interface OnboardingLayoutProps {
 	children: React.ReactNode;
 	title?: string;
+	headTitle?: string;
 	isCancelable?: boolean;
 	confirmText?: string;
 	hideMainHintText?: boolean;
@@ -41,6 +43,7 @@ const OnboardingLayout = ({
 	onConfirm,
 	onSkip,
 	title,
+	headTitle,
 	hideMainHintText,
 	hideBackButton,
 	noBackground,
@@ -57,7 +60,6 @@ const OnboardingLayout = ({
 	const router = useRouter();
 	const { data: session } = useSession();
 	const { cx, classes } = useStyles({ isStepperLayout });
-	const mainRef = React.useRef<HTMLElement>(null);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const menuOpen = Boolean(anchorEl);
 
@@ -74,12 +76,6 @@ const OnboardingLayout = ({
 		event.stopPropagation();
 		setAnchorEl(null);
 	};
-
-	React.useEffect(() => {
-		if (mainRef.current) {
-			mainRef.current.focus();
-		}
-	}, []);
 
 	const quickAccessItems: (HeaderProps.QuickAccessItem | JSX.Element | null)[] =
 		[
@@ -156,12 +152,10 @@ const OnboardingLayout = ({
 					<Button
 						id="button-account"
 						iconId={'fr-icon-logout-box-r-line'}
-						title={`Déconnexion`}
-						aria-label={`Déconnexion`}
 						priority="tertiary"
 						onClick={() => {
-							signOut();
 							push(['trackEvent', 'Account', 'Disconnect']);
+							logout();
 						}}
 					>
 						Se déconnecter
@@ -173,7 +167,7 @@ const OnboardingLayout = ({
 	return (
 		<>
 			<Head>
-				<title>{`${title} | Je donne mon avis`}</title>
+				<title>{`${headTitle || title} | Je donne mon avis`}</title>
 			</Head>
 			<SkipLinks
 				links={[
@@ -187,7 +181,7 @@ const OnboardingLayout = ({
 									anchor: '#onboarding-actions',
 									label: 'Actions du parcours'
 								}
-						  ]
+							]
 						: [])
 				]}
 			/>
@@ -210,10 +204,9 @@ const OnboardingLayout = ({
 				/>
 			)}
 			<main
-				ref={mainRef}
 				id="main"
 				role="main"
-				tabIndex={0}
+				tabIndex={-1}
 				className={cx(
 					classes.mainContainer,
 					fr.cx(hideTitle && 'fr-pt-0', hideActions && 'fr-pb-0')
@@ -230,8 +223,8 @@ const OnboardingLayout = ({
 							isLarge || isStepperLayout
 								? fr.breakpoints.values.xl
 								: isFullScreen
-								? '100%'
-								: fr.breakpoints.values.md
+									? '100%'
+									: fr.breakpoints.values.md
 					}}
 				>
 					{isStepperLayout ? (
@@ -412,9 +405,24 @@ const useStyles = tss
 		},
 		contentHeader: {
 			display: 'flex',
-			justifyContent: 'space-between'
+			justifyContent: 'space-between',
+			[fr.breakpoints.down('md')]: {
+				flexDirection: 'column',
+				alignItems: 'stretch'
+			}
 		},
-		headerActions: {},
+		headerActions: {
+			[fr.breakpoints.down('md')]: {
+				display: 'flex',
+				flexDirection: 'column',
+				gap: fr.spacing('4v'),
+				marginBottom: fr.spacing('4v'),
+				'.fr-btn': {
+					width: '100%',
+					justifyContent: 'center'
+				}
+			}
+		},
 		actionsContainer: {
 			position: 'fixed',
 			bottom: 0,

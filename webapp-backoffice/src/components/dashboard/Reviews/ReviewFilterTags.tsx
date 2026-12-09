@@ -37,8 +37,8 @@ const ReviewFilterTags = (props: Props) => {
 					key === 'needVerbatim'
 						? 'Réponses avec commentaire uniquement'
 						: key === 'needOtherDifficulties'
-						? 'Autres difficultés'
-						: 'Autre aide';
+							? 'Autres difficultés'
+							: 'Autre aide';
 
 				tags.push(
 					<Tag

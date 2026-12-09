@@ -287,7 +287,7 @@ export function detectPersonalData(text: string): PersonalDataMatch[] {
 					: {
 							start: execResult.index,
 							end: execResult.index + execResult[0].length
-					  };
+						};
 
 			const overlapsKept = matches.some(m => start < m.end && end > m.start);
 			if (overlapsKept) continue;

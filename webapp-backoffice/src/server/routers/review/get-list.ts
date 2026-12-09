@@ -13,7 +13,6 @@ export const getReviewListInputSchema = z.object({
 	product_id: z.number().optional(),
 	form_id: z.number().optional(),
 	shouldIncludeAnswers: z.boolean().optional().default(false),
-	mustHaveVerbatims: z.boolean().optional().default(false),
 	mustHaveVerbatimsOptimzed: z.boolean().optional().default(false),
 	sort: z.string().optional(),
 	search: z.string().optional(),
@@ -44,10 +43,7 @@ export const getReviewListOutputSchema = z.object({
 	data: z.array(ReviewPartialWithRelationsSchema),
 	metadata: z.object({
 		countFiltered: z.number(),
-		countAll: z.number(),
-		countNew: z.number(),
-		countForm1: z.number(),
-		countForm2: z.number()
+		countAll: z.number()
 	})
 });
 
@@ -137,9 +133,9 @@ export const getReviewListQuery = async ({
 			!newReviews && input.start_date && input.end_date
 				? Prisma.sql`AND "created_at" >= ${new Date(
 						input.start_date
-				  )}::timestamp AND "created_at" <= ${new Date(
+					)}::timestamp AND "created_at" <= ${new Date(
 						input.end_date
-				  )}::timestamp`
+					)}::timestamp`
 				: Prisma.empty;
 
 		const matchingReviewIds: { review_id: number }[] = await ctx.prisma
@@ -157,78 +153,41 @@ export const getReviewListQuery = async ({
 		where.id = { in: reviewIds };
 	}
 
-	const lastSeenReview = await ctx.prisma.userEvent.findMany({
-		where: {
-			user_id: parseInt(ctx.session!.user.id),
-			action: 'service_reviews_view',
-			product_id: product.id
-		},
-		orderBy: {
-			created_at: 'desc'
-		},
-		take: 1
-	});
-
-	const [reviews, countFiltered, countAll, countNew, countForm1, countForm2] =
-		await Promise.all([
-			ctx.prisma.review.findMany({
-				where,
-				orderBy: orderBy,
-				take: numberPerPage,
-				skip: (page - 1) * numberPerPage,
-				include: {
-					answers: shouldIncludeAnswers
-						? {
-								include: {
-									parent_answer: true
-								},
-								where: {
-									...(input.end_date && {
-										created_at: getDateWhereFromUTCRange(
-											input.start_date,
-											input.end_date
-										)
-									})
-								}
-						  }
-						: false
-				}
-			}),
-			ctx.prisma.review.count({ where }),
-			ctx.prisma.review.count({
-				where: {
-					product_id: product.id,
-					...(form_id &&
-						(form?.legacy
-							? { OR: [{ form_id }, { form_id: 1 }, { form_id: 2 }] }
-							: { form_id }))
-				}
-			}),
-			lastSeenReview[0]
-				? ctx.prisma.review.count({
-						where: {
-							product_id: product.id,
-							...(lastSeenReview[0] && {
-								created_at: {
-									gte: lastSeenReview[0].created_at
-								}
-							})
+	const [reviews, countFiltered, countAll] = await Promise.all([
+		ctx.prisma.review.findMany({
+			where,
+			orderBy: orderBy,
+			take: numberPerPage,
+			skip: (page - 1) * numberPerPage,
+			include: {
+				answers: shouldIncludeAnswers
+					? {
+							include: {
+								parent_answer: true
+							},
+							where: {
+								...(input.end_date && {
+									created_at: getDateWhereFromUTCRange(
+										input.start_date,
+										input.end_date
+									)
+								})
+							}
 						}
-				  })
-				: 0,
-			ctx.prisma.review.count({
-				where: {
-					...where,
-					form_id: 1
-				}
-			}),
-			ctx.prisma.review.count({
-				where: {
-					...where,
-					form_id: 2
-				}
-			})
-		]);
+					: false
+			}
+		}),
+		ctx.prisma.review.count({ where }),
+		ctx.prisma.review.count({
+			where: {
+				product_id: product.id,
+				...(form_id &&
+					(form?.legacy
+						? { OR: [{ form_id }, { form_id: 1 }, { form_id: 2 }] }
+						: { form_id }))
+			}
+		})
+	]);
 
 	if (input.needLogging) {
 		const user = ctx.session?.user;
@@ -284,10 +243,7 @@ export const getReviewListQuery = async ({
 		data: maskedReviews,
 		metadata: {
 			countFiltered,
-			countAll,
-			countNew,
-			countForm1,
-			countForm2
+			countAll
 		}
 	};
 };

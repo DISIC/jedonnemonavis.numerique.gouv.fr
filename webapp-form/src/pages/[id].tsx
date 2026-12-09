@@ -135,8 +135,8 @@ export default function JDMAForm({
 				value === field.values.bad
 					? 'bad'
 					: value === field.values.medium
-					? 'medium'
-					: 'good';
+						? 'medium'
+						: 'good';
 			const smileyLabel = t(`smileys.${smileyIntention}`, { lng: 'fr' });
 			return {
 				label: smileyLabel,
@@ -152,9 +152,7 @@ export default function JDMAForm({
 		}
 	};
 
-	const formatAnswers = (
-		opinion: Partial<Opinion>
-	): ReviewAnswerInput[] => {
+	const formatAnswers = (opinion: Partial<Opinion>): ReviewAnswerInput[] => {
 		return Object.entries(opinion).reduce((accumulator, [key, value]) => {
 			if (['contact_reached', 'contact_satisfaction'].includes(key)) {
 				if (Array.isArray(value)) {
@@ -230,10 +228,10 @@ export default function JDMAForm({
 						fieldInSection.kind === 'smiley'
 							? 'radio'
 							: fieldInSection.kind !== 'input-text' &&
-							  fieldInSection.kind !== 'input-textarea' &&
-							  fieldInSection.kind !== 'input-email'
-							? fieldInSection.kind
-							: 'text'
+								  fieldInSection.kind !== 'input-textarea' &&
+								  fieldInSection.kind !== 'input-email'
+								? fieldInSection.kind
+								: 'text'
 				} as ReviewAnswerInput;
 
 				if (typeof value == 'number') {
@@ -595,7 +593,6 @@ export const getServerSideProps: GetServerSideProps<{
 
 	const isXWikiLink = !buttonId && !isPreview;
 
-	await prisma.$connect();
 	let buttonFormId: number | undefined = undefined;
 	let isButtonDeleted: boolean = false;
 
@@ -603,7 +600,6 @@ export const getServerSideProps: GetServerSideProps<{
 		const parsedButtonId = parseInt(buttonId);
 
 		if (isNaN(parsedButtonId)) {
-			await prisma.$disconnect();
 			return {
 				notFound: true
 			};
@@ -630,7 +626,6 @@ export const getServerSideProps: GetServerSideProps<{
 			button.form.product_id !== parseInt(productId) ||
 			button.form.form_template.slug !== 'root'
 		) {
-			await prisma.$disconnect();
 			return {
 				notFound: true
 			};
@@ -649,17 +644,17 @@ export const getServerSideProps: GetServerSideProps<{
 				where: buttonFormId
 					? { id: buttonFormId }
 					: !isNaN(previewFormId)
-					? { id: previewFormId, form_template: { slug: 'root' } }
-					: {
-							// isDeleted est nullable : NOT: { isDeleted: true } écarterait aussi
-							// les anciens formulaires restés à NULL.
-							OR: [{ isDeleted: false }, { isDeleted: null }],
-							// Les liens hérités (xwiki) ne précisent pas le formulaire : on
-							// cible explicitement le formulaire d'avis, comme le fait déjà la
-							// branche `button`. Sinon un second formulaire du service (bug,
-							// alertes…) peut passer devant et faire répondre 404.
-							...(isXWikiLink ? { form_template: { slug: 'root' } } : {})
-					  },
+						? { id: previewFormId, form_template: { slug: 'root' } }
+						: {
+								// isDeleted est nullable : NOT: { isDeleted: true } écarterait aussi
+								// les anciens formulaires restés à NULL.
+								OR: [{ isDeleted: false }, { isDeleted: null }],
+								// Les liens hérités (xwiki) ne précisent pas le formulaire : on
+								// cible explicitement le formulaire d'avis, comme le fait déjà la
+								// branche `button`. Sinon un second formulaire du service (bug,
+								// alertes…) peut passer devant et faire répondre 404.
+								...(isXWikiLink ? { form_template: { slug: 'root' } } : {})
+							},
 				// Sans tri explicite, l'ordre dépend de Postgres : forms[0] doit être stable.
 				orderBy: { created_at: 'asc' },
 				include: {
@@ -701,12 +696,11 @@ export const getServerSideProps: GetServerSideProps<{
 									where: {
 										id: parseInt(buttonId)
 									}
-							  }
+								}
 				}
 			}
 		}
 	});
-	await prisma.$disconnect();
 
 	if (!product?.forms[0] || (!!formConfig && !isPreview)) {
 		return {
@@ -751,7 +745,7 @@ export const getServerSideProps: GetServerSideProps<{
 										form_config_displays: JSON.parse(formConfig).displays,
 										form_config_labels: JSON.parse(formConfig).labels
 									} as FormWithElements['form_configs'][0]
-							  ]
+								]
 							: serializeData(product.forms[0].form_configs)
 					}
 				},

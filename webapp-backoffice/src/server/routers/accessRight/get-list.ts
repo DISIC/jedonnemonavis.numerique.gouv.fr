@@ -1,6 +1,7 @@
 import type { Context } from '@/src/server/trpc';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
+import { checkRightToProceed } from '../product';
 
 export const getAccessRightListInputSchema = z.object({
 	numberPerPage: z.number(),
@@ -17,6 +18,13 @@ export const getAccessRightListQuery = async ({
 	input: z.infer<typeof getAccessRightListInputSchema>;
 }) => {
 	const { numberPerPage, page, product_id, isRemoved } = input;
+
+	await checkRightToProceed({
+		prisma: ctx.prisma,
+		session: ctx.session!,
+		product_id,
+		authorizeCarrierUser: true
+	});
 
 	const where: Prisma.AccessRightWhereInput = {
 		product_id,

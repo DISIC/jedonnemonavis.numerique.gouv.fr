@@ -1,8 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 type FormWritePayload =
-	| Prisma.FormUncheckedCreateInput
-	| Prisma.FormUncheckedUpdateInput;
+	Prisma.FormUncheckedCreateInput | Prisma.FormUncheckedUpdateInput;
 
 export const withoutVisibilityFlags = <T extends FormWritePayload>(
 	payload: T

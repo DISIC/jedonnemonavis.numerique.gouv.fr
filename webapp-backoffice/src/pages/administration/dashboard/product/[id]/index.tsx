@@ -1,6 +1,7 @@
 import prisma from '@/src/utils/db';
 import { GetServerSideProps } from 'next';
 import { getToken } from 'next-auth/jwt';
+import { isAuthTokenValid } from '@/src/utils/proconnect';
 
 const ProductPage = () => {
 	return;
@@ -49,11 +50,7 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		secret: process.env.JWT_SECRET
 	});
 
-	if (
-		!currentUserToken ||
-		(currentUserToken.exp as number) > new Date().getTime()
-	) {
-		prisma.$disconnect();
+	if (!isAuthTokenValid(currentUserToken)) {
 		return {
 			redirect: {
 				destination: '/',
@@ -69,7 +66,6 @@ export const getServerSideProps: GetServerSideProps = async context => {
 	});
 
 	if (!currentUser) {
-		prisma.$disconnect();
 		return {
 			redirect: {
 				destination: '/',
@@ -78,24 +74,23 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		};
 	}
 
-	const hasAccessRightToProduct = await prisma.accessRight.findFirst({
-		where: {
-			user_email: currentUserToken.email as string,
-			product_id: parseInt(id as string),
-			status: {
-				in: ['carrier_admin', 'carrier_user']
+	const [hasAccessRightToProduct, hasAdminEntityRight] = await Promise.all([
+		prisma.accessRight.findFirst({
+			where: {
+				user_email: currentUserToken.email as string,
+				product_id: parseInt(id as string),
+				status: {
+					in: ['carrier_admin', 'carrier_user']
+				}
 			}
-		}
-	});
-
-	const hasAdminEntityRight = await prisma.adminEntityRight.findFirst({
-		where: {
-			user_email: currentUserToken.email as string,
-			entity_id: product?.entity_id
-		}
-	});
-
-	prisma.$disconnect();
+		}),
+		prisma.adminEntityRight.findFirst({
+			where: {
+				user_email: currentUserToken.email as string,
+				entity_id: product?.entity_id
+			}
+		})
+	]);
 
 	if (
 		!hasAccessRightToProduct &&

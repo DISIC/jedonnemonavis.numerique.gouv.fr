@@ -1,7 +1,7 @@
 import { fr } from '@codegouvfr/react-dsfr';
 import Button from '@codegouvfr/react-dsfr/Button';
 import { push } from '@socialgouv/matomo-next';
-import { signOut } from 'next-auth/react';
+import { logout } from '@/src/utils/logout';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { ReactNode } from 'react';
@@ -61,7 +61,7 @@ export default function HeaderMobileMenu({
 									target: '_blank',
 									rel: 'noopener noreferrer',
 									'aria-label': `${label} (nouvelle fenêtre)`
-							  }
+								}
 							: {})}
 						className={cx(fr.cx(iconId, 'fr-link--icon-left'), classes.link)}
 					>
@@ -113,8 +113,8 @@ export default function HeaderMobileMenu({
 					iconId="fr-icon-logout-box-r-line"
 					priority="tertiary"
 					onClick={() => {
-						signOut();
 						push(['trackEvent', 'Account', 'Disconnect']);
+						logout();
 					}}
 				>
 					Se déconnecter

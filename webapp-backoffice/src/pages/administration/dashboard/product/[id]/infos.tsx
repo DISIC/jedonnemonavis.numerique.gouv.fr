@@ -7,7 +7,6 @@ import { fr } from '@codegouvfr/react-dsfr';
 import { tss } from 'tss-react/dsfr';
 import Button from '@codegouvfr/react-dsfr/Button';
 import { trpc } from '@/src/utils/trpc';
-import { isHttpUrl } from '@/src/utils/tools';
 import Tag from '@codegouvfr/react-dsfr/Tag';
 import ProductModal from '@/src/components/dashboard/Product/ProductModal';
 import { createModal } from '@codegouvfr/react-dsfr/Modal';
@@ -173,7 +172,10 @@ const ProductInformationPage = (props: Props) => {
 							priority="secondary"
 							iconId="fr-icon-edit-line"
 							iconPosition="right"
-							nativeButtonProps={editProductModal.buttonProps}
+							nativeButtonProps={{
+								...editProductModal.buttonProps,
+								'aria-label': `Modifier les informations du service numérique ${product.title}`
+							}}
 						>
 							Modifier
 						</Button>
@@ -189,8 +191,7 @@ const ProductInformationPage = (props: Props) => {
 						type="button"
 						className={classes.copyBtn}
 						nativeButtonProps={{
-							title: `Copier l’identifiant du service numérique « ${product.id} » dans le presse-papier`,
-							'aria-label': `Copier l’identifiant du service numérique « ${product.id} » dans le presse-papier`,
+							'aria-label': `Copier dans le presse-papier l’identifiant du service numérique ${product.title}`,
 							onClick: () => {
 								navigator.clipboard.writeText(product.id.toString());
 								setDisplayToast(true);
@@ -207,20 +208,6 @@ const ProductInformationPage = (props: Props) => {
 							{entity?.name} ({entity?.acronym})
 						</Tag>
 					)}
-				</div>
-				<div>
-					<h3 className={fr.cx('fr-mb-3v', 'fr-h4')}>URLs</h3>
-					<div className={classes.urlsWrapper}>
-						{product.urls.map(url =>
-							isHttpUrl(url) ? (
-								<Tag key={url} linkProps={{ href: url }}>
-									{url}
-								</Tag>
-							) : (
-								<Tag key={url}>{url}</Tag>
-							)
-						)}
-					</div>
 				</div>
 				{ownRight === 'carrier_admin' && !hasLockedForm && (
 					<div>
@@ -241,6 +228,7 @@ const ProductInformationPage = (props: Props) => {
 							iconPosition="right"
 							priority="tertiary"
 							className={classes.buttonError}
+							aria-label={`Supprimer ce service numérique ${product.title}`}
 							onClick={() => {
 								if (hasLockedForm) {
 									setStatusProductState({
@@ -270,7 +258,11 @@ const useStyles = tss.withName({ ProductInformationPage }).create({
 	headerWrapper: {
 		display: 'flex',
 		alignItems: 'center',
-		justifyContent: 'space-between'
+		justifyContent: 'space-between',
+		[fr.breakpoints.down('md')]: {
+			flexDirection: 'column',
+			alignItems: 'flex-start'
+		}
 	},
 	column: {
 		display: 'flex',
@@ -280,16 +272,15 @@ const useStyles = tss.withName({ ProductInformationPage }).create({
 	container: {
 		marginTop: '1.5rem'
 	},
-	urlsWrapper: {
-		display: 'flex',
-		flexWrap: 'wrap',
-		gap: fr.spacing('4v')
-	},
 	copyBtn: {
 		boxShadow: 'none'
 	},
 	buttonError: {
-		color: fr.colors.decisions.text.default.error.default
+		color: fr.colors.decisions.text.default.error.default,
+		[fr.breakpoints.down('md')]: {
+			width: '100%',
+			justifyContent: 'center'
+		}
 	}
 });
 

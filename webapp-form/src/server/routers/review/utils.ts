@@ -1,12 +1,18 @@
 import { ReviewWithButtonAndProduct } from '@/prisma/augmented';
-import { Answer, PrismaClient } from '@prisma/client';
+import { Answer, PrismaClient, Review } from '@prisma/client';
 import { Client } from '@elastic/elasticsearch';
 import { ElkAnswer } from '@/src/utils/types';
 import { TRPCError } from '@trpc/server';
+import { isBlankTextAnswer, isValidButtonId } from '@/src/utils/tools';
+import {
+	hasPersonalData,
+	UNMASKED_FIELD_CODES
+} from '@/src/utils/personal-data';
 import { FormStepNames } from '@/src/pages/[id]';
 import { onReviewCreated } from '@/src/server/services/alerts/on-review-created';
 import type {
 	DynamicAnswerInput,
+	DynamicReviewInput,
 	ReviewAnswerInput,
 	ReviewChildAnswerInput,
 	ReviewInput
@@ -14,17 +20,31 @@ import type {
 
 export async function formatDynamicAnswer(
 	prisma: PrismaClient,
-	answer: DynamicAnswerInput
+	answer: DynamicAnswerInput,
+	expectedFormTemplateId?: number
 ): Promise<ReviewAnswerInput> {
 	const block = await prisma.formTemplateBlock.findUnique({
 		where: { id: answer.block_id },
-		include: { options: true }
+		include: {
+			options: true,
+			form_template_step: { select: { form_template_id: true } }
+		}
 	});
 
 	if (!block) {
 		throw new TRPCError({
 			code: 'NOT_FOUND',
 			message: `Block ${answer.block_id} not found`
+		});
+	}
+
+	if (
+		expectedFormTemplateId !== undefined &&
+		block.form_template_step.form_template_id !== expectedFormTemplateId
+	) {
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: `Block ${answer.block_id} does not belong to this form`
 		});
 	}
 
@@ -46,8 +66,8 @@ export async function formatDynamicAnswer(
 		block.type_bloc === 'input_email'
 			? 'text'
 			: block.type_bloc === 'checkbox'
-			? 'checkbox'
-			: 'radio';
+				? 'checkbox'
+				: 'radio';
 
 	return {
 		field_code: (block as any).field_code || `block_${block.id}`,
@@ -70,6 +90,27 @@ function pickAnswerScalars(answer: ReviewChildAnswerInput) {
 	};
 }
 
+function hasForbiddenPersonalData(answer: ReviewChildAnswerInput): boolean {
+	if (answer.kind !== 'text') return false;
+	if (UNMASKED_FIELD_CODES.has(answer.field_code)) return false;
+	return hasPersonalData(answer.answer_text);
+}
+
+export function assertNoPersonalDataInAnswers(answers: ReviewAnswerInput[]) {
+	const hasForbidden = answers.some(answer => {
+		if (hasForbiddenPersonalData(answer)) return true;
+		const children = answer.child_answers?.createMany.data;
+		return children ? children.some(hasForbiddenPersonalData) : false;
+	});
+
+	if (hasForbidden) {
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: 'Personal data is not allowed in answers'
+		});
+	}
+}
+
 export async function createOrUpdateAnswers(
 	ctx: { prisma: PrismaClient; elkClient: Client },
 	input: {
@@ -79,7 +120,46 @@ export async function createOrUpdateAnswers(
 	}
 ) {
 	const { prisma, elkClient } = ctx;
-	const { review, answers, step_name } = input;
+	const { review, step_name } = input;
+
+	const answers = input.answers.filter(answer => !isBlankTextAnswer(answer));
+	assertNoPersonalDataInAnswers(answers);
+	const blankFieldCodes = input.answers
+		.filter(isBlankTextAnswer)
+		.map(answer => answer.field_code);
+
+	if (blankFieldCodes.length > 0) {
+		await prisma.answer.deleteMany({
+			where: {
+				review_id: review.id,
+				review_created_at: review.created_at,
+				field_code: { in: blankFieldCodes }
+			}
+		});
+
+		await elkClient.deleteByQuery({
+			index: 'jdma-answers',
+			body: {
+				query: {
+					bool: {
+						filter: [
+							{ term: { review_id: review.id } },
+							{ terms: { field_code: blankFieldCodes } }
+						]
+					}
+				}
+			}
+		});
+
+		if (blankFieldCodes.includes('verbatim')) {
+			await prisma.review.update({
+				where: {
+					id_created_at: { id: review.id, created_at: review.created_at }
+				},
+				data: { has_verbatim: false }
+			});
+		}
+	}
 
 	if (step_name && step_name === 'contact') {
 		await prisma.answer.deleteMany({
@@ -142,7 +222,7 @@ export async function createOrUpdateAnswers(
 										review_created_at: review.created_at
 									}))
 								}
-						  }
+							}
 						: undefined,
 					review: {
 						connect: {
@@ -168,7 +248,7 @@ export async function createOrUpdateAnswers(
 								}
 							},
 							...formatAnswer
-					  })
+						})
 					: prisma.answer.create(formatAnswer)
 			).then(newAnswer => {
 				const {
@@ -190,7 +270,7 @@ export async function createOrUpdateAnswers(
 					review_id: review.id,
 					review_user_id: review.user_id,
 					button_id: review.button_id,
-					button_name: review.button.title,
+					button_name: review.button?.title ?? null,
 					product_id: review.product_id,
 					product_name: review.product.title,
 					form_id: review.form_id,
@@ -231,7 +311,7 @@ export async function createOrUpdateAnswers(
 									parent_answer_item_id: newAnswer.answer_item_id,
 									review_id: review.id,
 									button_id: review.button_id,
-									button_name: review.button.title,
+									button_name: review.button?.title ?? null,
 									product_id: review.product_id,
 									form_id: review.form_id,
 									product_name: review.product.title,
@@ -246,24 +326,83 @@ export async function createOrUpdateAnswers(
 	});
 }
 
+export async function resolveReviewButton(
+	prisma: PrismaClient,
+	formId: number,
+	requestedButtonId?: number | null
+): Promise<Pick<Review, 'button_id' | 'requested_button_id'>> {
+	if (!isValidButtonId(requestedButtonId))
+		return { button_id: null, requested_button_id: null };
+
+	const button = await prisma.button.findFirst({
+		where: { id: requestedButtonId, form_id: formId },
+		select: { id: true }
+	});
+
+	return button
+		? { button_id: button.id, requested_button_id: null }
+		: { button_id: null, requested_button_id: requestedButtonId };
+}
+
 export async function assertReviewTargetsMatch(
 	prisma: PrismaClient,
 	review: ReviewInput
 ) {
 	const button = await prisma.button.findUnique({
 		where: { id: review.button_id },
-		select: { form_id: true, form: { select: { product_id: true } } }
+		select: {
+			form_id: true,
+			form: {
+				select: {
+					product_id: true,
+					isDeleted: true,
+					product: { select: { status: true } }
+				}
+			}
+		}
 	});
 
 	if (
 		!button ||
 		button.form_id !== review.form_id ||
-		button.form.product_id !== review.product_id
+		button.form.product_id !== review.product_id ||
+		button.form.isDeleted ||
+		button.form.product.status === 'archived'
 	)
 		throw new TRPCError({
 			code: 'BAD_REQUEST',
-			message: 'Button does not belong to this form and product'
+			message: 'Form does not accept reviews for this product'
 		});
+}
+
+export async function assertFormAcceptsReviews(
+	prisma: PrismaClient,
+	review: DynamicReviewInput
+): Promise<{ form_template_id: number }> {
+	const form = await prisma.form.findUnique({
+		where: { id: review.form_id },
+		select: {
+			product_id: true,
+			form_template_id: true,
+			isDeleted: true,
+			product: { select: { status: true } },
+			form_template: { select: { slug: true } }
+		}
+	});
+
+	if (
+		!form ||
+		form.product_id !== review.product_id ||
+		form.isDeleted ||
+		form.product.status === 'archived' ||
+		form.form_template.slug === 'root'
+	)
+		throw new TRPCError({
+			code: 'BAD_REQUEST',
+			message: 'Form does not accept reviews for this product'
+		});
+
+	return { form_template_id: form.form_template_id };
 }
 
 export async function createReview(
@@ -277,6 +416,7 @@ export async function createReview(
 	const { review, answers } = input;
 
 	await assertReviewTargetsMatch(prisma, review);
+	assertNoPersonalDataInAnswers(answers);
 
 	const newReview = await prisma.review.create({
 		data: {

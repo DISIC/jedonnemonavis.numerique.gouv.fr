@@ -192,6 +192,7 @@ yarn dev   # port 3001
 
 ## Notable conventions
 
+- PR conventions (branches, titles, testing, sensitive areas) for the `/pr` skill: `docs/agents/pr.md`
 - Pre-commit hooks via Husky + lint-staged enforce ESLint + Prettier
 - Lighthouse CI config in `webapp-backoffice/lighthouserc.js`, run on demand with `yarn lhci:audit`
 - Elasticsearch TLS: the CA cert must be copied from the Docker container before `webapp-form` can connect (`docker cp elasticsearch:/usr/share/elasticsearch/config/certs/ca/ca.crt webapp-form/certs/ca/ca.crt`)

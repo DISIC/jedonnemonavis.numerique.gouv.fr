@@ -82,7 +82,7 @@ const FormStatsVisibility = ({ form }: Props) => {
 				stateRelatedMessage={
 					setVisibility.isError
 						? setVisibility.error.message ||
-						  'La visibilité des statistiques n’a pas pu être modifiée.'
+							'La visibilité des statistiques n’a pas pu être modifiée.'
 						: undefined
 				}
 				options={[
