@@ -42,7 +42,9 @@ export async function seed_ux_test_product(prisma: PrismaClient) {
 		process.env.NEXT_PUBLIC_FORM_APP_URL ?? 'http://localhost:3001';
 
 	console.log(`${UX_TEST_PRODUCT_TITLE} created (id ${product.id})`);
-	for (const form of product.forms.sort((a, b) => b.id - a.id)) {
+	for (const form of product.forms.sort((a, b) =>
+		a.form_template.slug.localeCompare(b.form_template.slug)
+	)) {
 		console.log(
 			`${form.form_template.title}: ${formAppUrl}/Demarches/avis/${form.id}?button=${form.buttons[0].id}`
 		);
