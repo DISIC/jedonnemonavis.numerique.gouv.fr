@@ -16,10 +16,12 @@ import {
 	createRootForm,
 	seed_root_form_template_buttons
 } from './seeds/forms/root';
+import { uxFormTemplates } from './seeds/forms/ux';
 import { products } from './seeds/products';
 import { users } from './seeds/users';
 import { whiteListedDomains } from './seeds/white-listed-domains';
 import { seed_demarches_numeriques } from './seeds/demarches-numeriques';
+import { seed_ux_test_product } from './seeds/ux-test-product';
 
 const prisma = new PrismaClient();
 
@@ -57,10 +59,18 @@ async function main() {
 		case 'seedRootFormTemplate':
 			await seed_root_form_template();
 			break;
+		case 'seedUxFormTemplates':
+			await seed_ux_form_templates();
+			break;
+		case 'seedUxTestProduct':
+			assertNotProduction();
+			await seed_ux_test_product(prisma);
+			break;
 		case 'seedUsersProducts':
 			assertNotProduction();
 			await seed_root_form_template();
 			await seed_bug_form_template();
+			await seed_ux_form_templates();
 			await seed_users_products();
 			break;
 		case 'seedFormattedTitles':
@@ -77,6 +87,7 @@ async function main() {
 			assertNotProduction();
 			await seed_root_form_template();
 			await seed_bug_form_template();
+			await seed_ux_form_templates();
 			await seed_users_products();
 			// Socle « Démarches Numériques » (compte de service, clé partenaire, orga
 			// tampon) volontairement HORS du seed par défaut : c'est de l'infrastructure,
@@ -125,6 +136,18 @@ async function seed_root_form_template() {
 	});
 
 	await seed_root_form_template_buttons(prisma, rootTemplate.id);
+}
+
+async function seed_ux_form_templates() {
+	for (const { form_template_steps, ...template } of uxFormTemplates) {
+		const uxTemplate = await prisma.formTemplate.upsert({
+			where: { slug: template.slug },
+			update: template,
+			create: { ...template, form_template_steps }
+		});
+
+		await seed_root_form_template_buttons(prisma, uxTemplate.id);
+	}
 }
 
 function assertNotProduction() {
