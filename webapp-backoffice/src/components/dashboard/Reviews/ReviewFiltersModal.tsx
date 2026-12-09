@@ -27,10 +27,6 @@ const ReviewFiltersModal = (props: Props) => {
 
 	const filterableBlocks = getFilterableBlocks(form);
 
-	const hasVerbatimBlock = form.form_template.form_template_steps
-		.flatMap(step => step.form_template_blocks)
-		.some(block => block.field_code === 'verbatim');
-
 	const [tmpFilters, setTmpFilters] = useState<ReviewFiltersType>(filters);
 
 	useEffect(() => {

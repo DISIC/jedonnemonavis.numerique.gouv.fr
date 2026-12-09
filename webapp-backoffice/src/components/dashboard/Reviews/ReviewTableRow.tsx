@@ -13,7 +13,8 @@ import {
 import {
 	formatDateToFrenchString,
 	formatFullFrenchDateTime,
-	getSeverity
+	getSeverity,
+	hasVerbatimBlock
 } from '@/src/utils/tools';
 import { fr } from '@codegouvfr/react-dsfr';
 import Badge from '@codegouvfr/react-dsfr/Badge';
@@ -89,11 +90,9 @@ const ReviewTableRow = ({
 		.flatMap(step => step.form_template_blocks)
 		.filter(block => block.isMainBlock);
 
-	const hasVerbatimBlock = formTemplate.form_template_steps
-		.flatMap(step => step.form_template_blocks)
-		.some(block => block.field_code === 'verbatim');
+	const hasVerbatim = hasVerbatimBlock(formTemplate);
 
-	const verbatimAnswer = hasVerbatimBlock
+	const verbatimAnswer = hasVerbatim
 		? review.answers?.find(answer => answer.field_code === 'verbatim')
 		: undefined;
 
@@ -188,7 +187,7 @@ const ReviewTableRow = ({
 				);
 			})}
 
-			{hasVerbatimBlock && (
+			{hasVerbatim && (
 				<td className={fr.cx('fr-col', 'fr-col-12', 'fr-col-md-7')}>
 					<p className={cx(classes.content, classes.contentVerbatim)}>
 						{verbatimAnswer ? (

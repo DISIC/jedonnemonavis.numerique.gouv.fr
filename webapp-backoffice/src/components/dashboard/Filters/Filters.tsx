@@ -5,7 +5,7 @@ import {
 } from '@/src/contexts/FiltersContext';
 import { CustomModalProps } from '@/src/types/custom';
 import { FormWithElements } from '@/src/types/prismaTypesExtended';
-import { getDatesByShortCut } from '@/src/utils/tools';
+import { getDatesByShortCut, hasVerbatimBlock } from '@/src/utils/tools';
 import { fr } from '@codegouvfr/react-dsfr';
 import Button from '@codegouvfr/react-dsfr/Button';
 import Checkbox from '@codegouvfr/react-dsfr/Checkbox';
@@ -89,11 +89,7 @@ const GenericFilters = <T extends FilterSectionKey>({
 		return 0;
 	};
 
-	const hasVerbatimBlock =
-		form &&
-		form.form_template.form_template_steps
-			.flatMap(step => step.form_template_blocks)
-			.some(block => block.field_code === 'verbatim');
+	const hasVerbatim = !!form && hasVerbatimBlock(form.form_template);
 
 	const activeFilterCount = getActiveFilterCount();
 
@@ -205,7 +201,7 @@ const GenericFilters = <T extends FilterSectionKey>({
 								</span>
 							)}
 						</Button>
-						{hasVerbatimBlock && (
+						{hasVerbatim && (
 							<div className={cx(classes.section)}>
 								<Checkbox
 									small

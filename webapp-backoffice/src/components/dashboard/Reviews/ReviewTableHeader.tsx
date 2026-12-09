@@ -1,5 +1,6 @@
 import { fr } from '@codegouvfr/react-dsfr';
 import { FormWithElements } from '@/src/types/prismaTypesExtended';
+import { hasVerbatimBlock } from '@/src/utils/tools';
 import { tss } from 'tss-react/dsfr';
 
 interface Props {
@@ -17,9 +18,7 @@ const ReviewTableHeader = (props: Props) => {
 		.flatMap(step => step.form_template_blocks)
 		.filter(block => block.isMainBlock);
 
-	const hasVerbatimBlock = form.form_template.form_template_steps
-		.flatMap(step => step.form_template_blocks)
-		.some(block => block.field_code === 'verbatim');
+	const hasVerbatim = hasVerbatimBlock(form.form_template);
 
 	const sortList = [
 		{
@@ -30,7 +29,7 @@ const ReviewTableHeader = (props: Props) => {
 			label: block.alias ? block.alias : (block.label ?? ''),
 			code: block.type_bloc || ''
 		})),
-		...(hasVerbatimBlock
+		...(hasVerbatim
 			? [
 					{
 						label: 'Commentaire',
