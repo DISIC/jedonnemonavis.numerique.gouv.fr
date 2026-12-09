@@ -320,14 +320,16 @@ const NewForm = (props: Props) => {
 														),
 													onChange: () => setSelectedFormTemplate(template)
 												},
-												illustration: (
-													<Image
-														alt=""
-														src={`/assets/form-template-${template.slug}.svg`}
-														width={56}
-														height={56}
-													/>
-												)
+												...(!template.isSuperAdminOnly && {
+													illustration: (
+														<Image
+															alt=""
+															src={`/assets/form-template-${template.slug}.svg`}
+															width={56}
+															height={56}
+														/>
+													)
+												})
 											})) || []
 										}
 									/>

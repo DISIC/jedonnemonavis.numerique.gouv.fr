@@ -27,10 +27,13 @@ export const createFormMutation = async ({
 
 	const template = await ctx.prisma.formTemplate.findUnique({
 		where: { id: form_template_id },
-		select: { slug: true }
+		select: { slug: true, isSuperAdminOnly: true }
 	});
 
-	if (!template) {
+	if (
+		!template ||
+		(template.isSuperAdminOnly && !ctx.session?.user?.role.includes('admin'))
+	) {
 		throw new TRPCError({
 			code: 'NOT_FOUND',
 			message: 'Form template not found'
