@@ -46,7 +46,7 @@ export const FormStepRenderer = (props: Props) => {
 
 	const visibleBlocks = getVisibleBlocks(step.form_template_blocks, formConfig);
 
-	const allBlocksRequired = visibleBlocks.every(block => block.isRequired);
+	const hasRequiredBlock = visibleBlocks.some(block => block.isRequired);
 
 	return (
 		<div className={cx(classes.container)}>
@@ -55,7 +55,7 @@ export const FormStepRenderer = (props: Props) => {
 					<h1
 						className={cx(
 							classes.title,
-							fr.cx(isWidget ? 'fr-mb-2v' : 'fr-mb-12v')
+							fr.cx(isWidget ? 'fr-mb-2v' : 'fr-mb-6v')
 						)}
 					>
 						{step.title}
@@ -64,7 +64,7 @@ export const FormStepRenderer = (props: Props) => {
 						currentStep={currentStepIndex + 1}
 						stepCount={totalSteps}
 						title={''}
-						className={fr.cx('fr-mb-12v')}
+						className={fr.cx('fr-mb-6v')}
 					/>
 				</>
 			)}
@@ -73,10 +73,12 @@ export const FormStepRenderer = (props: Props) => {
 				<h1 className={cx(classes.subtitle)}>{step.title}</h1>
 			)}
 
-			<p className={fr.cx('fr-hint-text', 'fr-text--sm', 'fr-mb-3v')}>
-				Les champs marqués d'un <span className={classes.asterisk}>*</span> sont
-				obligatoires
-			</p>
+			{hasRequiredBlock && (
+				<p className={fr.cx('fr-hint-text', 'fr-text--sm', 'fr-mb-3v')}>
+					Les champs marqués d'un <span className={classes.asterisk}>*</span>{' '}
+					sont obligatoires
+				</p>
+			)}
 
 			{visibleBlocks.map(block => (
 				<FormBlockRenderer
