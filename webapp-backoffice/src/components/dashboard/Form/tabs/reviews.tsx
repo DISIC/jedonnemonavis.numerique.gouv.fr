@@ -22,7 +22,11 @@ import {
 	parseExportParams
 } from '@/src/utils/export';
 import { useExportDownload } from '@/src/hooks/useExportDownload';
-import { getNbPages, mapArchivedReviewToReview } from '@/src/utils/tools';
+import {
+	getNbPages,
+	hasVerbatimBlock,
+	mapArchivedReviewToReview
+} from '@/src/utils/tools';
 import { trpc } from '@/src/utils/trpc';
 import { fr } from '@codegouvfr/react-dsfr';
 import Alert, { AlertProps } from '@codegouvfr/react-dsfr/Alert';
@@ -125,6 +129,13 @@ const ReviewsTab = (props: Props) => {
 	const showDeleted =
 		(filters.productReviews.filters.onlyDeleted ?? false) && isGlobalAdmin;
 
+	const reviewFilters: ReviewFiltersType = {
+		...filters.productReviews.filters,
+		needVerbatim:
+			filters.productReviews.filters.needVerbatim &&
+			hasVerbatimBlock(form.form_template)
+	};
+
 	useEffect(() => {
 		setCurrentPage(1);
 	}, [showDeleted]);
@@ -183,7 +194,7 @@ const ReviewsTab = (props: Props) => {
 				? undefined
 				: filters.sharedFilters.currentEndDate,
 			sort: sort,
-			filters: filters.productReviews.filters,
+			filters: reviewFilters,
 			newReviews: filters.productReviews.displayNew,
 			needLogging: false,
 			loggingFromMail: isFromMail
@@ -653,7 +664,7 @@ const ReviewsTab = (props: Props) => {
 							endDate={filters.sharedFilters.currentEndDate}
 							search={search}
 							button_id={buttonId}
-							filters={filters.productReviews.filters}
+							filters={reviewFilters}
 							onlyDeleted={showDeleted}
 							reviewsCountfiltered={reviewsCountFiltered}
 							reviewsCountAll={reviewsCountAll}

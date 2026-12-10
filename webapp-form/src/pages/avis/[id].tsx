@@ -18,8 +18,6 @@ import { PersonalDataAlert } from '@/src/components/form/elements/PersonalDataAl
 import {
 	DynamicAnswerData,
 	FormAnswers,
-	getVisibleBlocks,
-	hasBlockAnswer,
 	hasAllRequiredBlockAnswers,
 	getInvalidEmailBlocks,
 	getPersonalDataBlocks,
@@ -348,17 +346,6 @@ export default function AvisPage({
 
 	const isFirstStep = currentStepIndex === 0;
 
-	const visibleBlocks = getVisibleBlocks(
-		currentStep.form_template_blocks,
-		formConfig
-	);
-	const firstVisibleBlock = visibleBlocks[0];
-
-	const isFirstAnswerEmpty =
-		isFirstStep &&
-		!!firstVisibleBlock &&
-		!hasBlockAnswer(answers[`block_${firstVisibleBlock.id}`]);
-
 	const hasAllRequiredAnswers = hasAllRequiredBlockAnswers(
 		currentStep.form_template_blocks,
 		answers,
@@ -452,7 +439,6 @@ export default function AvisPage({
 											iconId="fr-icon-arrow-right-line"
 											iconPosition="right"
 											disabled={
-												isFirstAnswerEmpty ||
 												!hasAllRequiredAnswers ||
 												hasPersonalDataInStep ||
 												isRateLimitReached
@@ -657,7 +643,7 @@ const useStyles = tss
 			display: 'flex',
 			flexDirection: 'row-reverse',
 			justifyContent: 'space-between',
-			marginTop: fr.spacing(isWidget ? '10v' : '8v')
+			marginTop: fr.spacing(isWidget ? '10v' : '12v')
 		},
 		thanksSection: {
 			textAlign: 'center',

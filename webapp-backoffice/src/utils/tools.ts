@@ -1170,3 +1170,12 @@ export const findFocusTarget = ({
 	index
 }: FocusTargetDescriptor): HTMLElement | null =>
 	getFocusCandidates(selector, label)[index] ?? null;
+
+export const hasVerbatimBlock = (formTemplate: {
+	form_template_steps: {
+		form_template_blocks: { field_code: string | null }[];
+	}[];
+}): boolean =>
+	formTemplate.form_template_steps
+		.flatMap(step => step.form_template_blocks)
+		.some(block => block.field_code === 'verbatim');

@@ -48,6 +48,8 @@ export const MarkInputBlock = ({
 				<span
 					className={fr.cx(
 						'fr-label',
+						'fr-text--bold',
+						'fr-mb-1v',
 						isWidget ? 'fr-text--sm' : 'fr-text--md'
 					)}
 				>
@@ -94,16 +96,7 @@ export const MarkInputBlock = ({
 										}));
 									}}
 								/>
-								<label
-									htmlFor={`mark-${block.id}-${rating}`}
-									className={
-										markValue === ratingOption.id
-											? classes.selectedOption
-											: undefined
-									}
-								>
-									{rating}
-								</label>
+								<label htmlFor={`mark-${block.id}-${rating}`}>{rating}</label>
 							</li>
 						);
 					})}
@@ -131,50 +124,57 @@ const useStyles = tss.withName({ MarkInputBlock }).create(() => ({
 	rating: {
 		display: 'flex',
 		alignItems: 'center',
+		width: '100%',
 		[fr.breakpoints.down('md')]: {
 			flexDirection: 'column'
 		},
 		'& > span': {
 			...fr.typography[18].style,
-			marginBottom: 0
+			marginBottom: 0,
+			whiteSpace: 'nowrap'
 		},
 		ul: {
 			listStyleType: 'none',
+			flex: 1,
 			columns: 5,
-			gap: 10,
-			margin: '0 1rem',
+			margin: `0 ${fr.spacing('4v')}`,
 			padding: 0,
-			overflow: 'hidden',
 			[fr.breakpoints.down('md')]: {
 				columns: 'auto',
 				width: '100%',
-				margin: 0
+				margin: `${fr.spacing('3v')} 0`
 			},
 			li: {
+				paddingBottom: 0,
+				[fr.breakpoints.down('md')]: {
+					marginBottom: fr.spacing('3v')
+				},
 				label: {
-					width: '3.5rem',
+					width: '100%',
 					justifyContent: 'center',
 					border: `1px solid ${fr.colors.decisions.background.alt.grey.hover}`,
-					padding: `${fr.spacing('1v')} ${fr.spacing('3v')}`,
+					padding: `${fr.spacing('2v')} ${fr.spacing('4v')}`,
 					display: 'flex',
 					alignItems: 'center',
 					cursor: 'pointer',
+					color: fr.colors.decisions.background.flat.blueFrance.default,
+					fontWeight: 500,
 					['&:hover']: {
-						borderColor: fr.colors.decisions.background.alt.grey.active,
-						fontWeight: 'bold'
-					},
-					[fr.breakpoints.down('md')]: {
-						width: '100%'
+						borderColor: fr.colors.decisions.background.alt.grey.active
 					}
+				},
+				'input:checked + label': {
+					backgroundColor:
+						fr.colors.decisions.background.flat.blueFrance.default,
+					borderColor: fr.colors.decisions.background.flat.blueFrance.default,
+					color: 'white'
+				},
+				'input:focus-visible + label': {
+					outlineOffset: '2px',
+					outline: '2px solid #4D90FE'
 				}
 			}
 		}
-	},
-	selectedOption: {
-		backgroundColor: fr.colors.decisions.background.flat.blueFrance.default,
-		color: 'white',
-		fontWeight: 'bold',
-		borderColor: fr.colors.decisions.background.flat.blueFrance.default
 	},
 	asterisk: {
 		color: fr.colors.decisions.text.actionHigh.redMarianne.default
