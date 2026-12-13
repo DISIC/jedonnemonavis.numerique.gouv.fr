@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { checkFormVisibility } from '../answer/utils';
 
 export const countReviewsInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(100),
 	page: z.number().default(1),
 	product_id: z.number().optional(),
 	form_id: z.number(),

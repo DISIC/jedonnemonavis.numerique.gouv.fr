@@ -12,7 +12,7 @@ const ENTITY_SORT_FIELDS = [
 ] as const;
 
 export const getEntityListInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(10000),
 	page: z.number().default(1),
 	isMine: z.boolean().optional(),
 	sort: z.string().optional(),

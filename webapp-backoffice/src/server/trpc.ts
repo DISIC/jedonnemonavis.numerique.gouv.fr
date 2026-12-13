@@ -92,6 +92,7 @@ const SENSITIVE_KEYS = new Set([
 
 const scrubSensitiveValues = (value: any): any => {
 	if (value === null || value === undefined) return value;
+	if (value instanceof Date) return value.toISOString();
 	if (Array.isArray(value)) return value.map(scrubSensitiveValues);
 	if (typeof value === 'object') {
 		const out: Record<string, any> = {};
@@ -104,83 +105,73 @@ const scrubSensitiveValues = (value: any): any => {
 };
 
 // Auth middleware
-const isAuthed = t.middleware(async ({ next, meta, ctx }) => {
-	const sessionEmail = ctx.session?.user?.email;
-	const user = sessionEmail
-		? await ctx.prisma.user.findUnique({ where: { email: sessionEmail } })
-		: null;
+const isAuthed = t.middleware(
+	async ({ next, meta, ctx, path, rawInput: procRawInput }) => {
+		const sessionUser = ctx.session?.user;
 
-	if (meta?.authRequired && (!ctx.session?.user || !user)) {
-		throw new TRPCError({
-			code: 'UNAUTHORIZED',
-			message: 'You are not authorized to perform this action'
-		});
-	}
+		if (meta?.authRequired && !sessionUser) {
+			throw new TRPCError({
+				code: 'UNAUTHORIZED',
+				message: 'You are not authorized to perform this action'
+			});
+		}
 
-	if (user && user.active === false) {
-		throw new TRPCError({
-			code: 'UNAUTHORIZED',
-			message: 'You are not authorized to perform this action'
-		});
-	}
+		if (meta?.isAdmin && !sessionUser?.role.includes('admin')) {
+			throw new TRPCError({
+				code: 'UNAUTHORIZED',
+				message: 'You are not authorized to perform this action'
+			});
+		}
 
-	if (meta?.isAdmin && !ctx.session?.user?.role.includes('admin')) {
-		throw new TRPCError({
-			code: 'UNAUTHORIZED',
-			message: 'You are not authorized to perform this action'
-		});
-	}
+		if (meta?.isAdminOrOwn && !sessionUser?.role.includes('admin')) {
+			const currentUserId = sessionUser?.id;
 
-	if (meta?.isAdminOrOwn && !ctx.session?.user?.role.includes('admin')) {
-		const currentUserId = ctx.session?.user?.id;
+			let rawInput: any = ctx.req.query.input;
+			if (typeof rawInput === 'string') {
+				try {
+					rawInput = JSON.parse(rawInput);
+				} catch {
+					rawInput = undefined;
+				}
+			}
+			if (!rawInput && ctx.req.body && typeof ctx.req.body === 'object') {
+				rawInput = ctx.req.body;
+			}
 
-		let rawInput: any = ctx.req.query.input;
-		if (typeof rawInput === 'string') {
-			try {
-				rawInput = JSON.parse(rawInput);
-			} catch {
-				rawInput = undefined;
+			const extractPayloads = (bag: any): any[] => {
+				if (!bag) return [];
+				if (Array.isArray(bag)) return bag;
+				if (bag.json !== undefined || bag.id !== undefined) return [bag];
+				return Object.values(bag);
+			};
+
+			const payloads = extractPayloads(rawInput);
+
+			if (payloads.length === 0) {
+				throw new TRPCError({
+					code: 'UNAUTHORIZED',
+					message: 'You are not authorized to perform this action'
+				});
+			}
+
+			const allOwn = payloads.every(payload => {
+				const requestId = payload?.json?.id ?? payload?.id;
+				return (
+					requestId !== undefined &&
+					requestId !== null &&
+					requestId.toString() === currentUserId?.toString()
+				);
+			});
+
+			if (!allOwn) {
+				throw new TRPCError({
+					code: 'UNAUTHORIZED',
+					message: 'You are not authorized to perform this action'
+				});
 			}
 		}
-		if (!rawInput && ctx.req.body && typeof ctx.req.body === 'object') {
-			rawInput = ctx.req.body;
-		}
 
-		const extractPayloads = (bag: any): any[] => {
-			if (!bag) return [];
-			if (Array.isArray(bag)) return bag;
-			if (bag.json !== undefined || bag.id !== undefined) return [bag];
-			return Object.values(bag);
-		};
-
-		const payloads = extractPayloads(rawInput);
-
-		if (payloads.length === 0) {
-			throw new TRPCError({
-				code: 'UNAUTHORIZED',
-				message: 'You are not authorized to perform this action'
-			});
-		}
-
-		const allOwn = payloads.every(payload => {
-			const requestId = payload?.json?.id ?? payload?.id;
-			return (
-				requestId !== undefined &&
-				requestId !== null &&
-				requestId.toString() === currentUserId?.toString()
-			);
-		});
-
-		if (!allOwn) {
-			throw new TRPCError({
-				code: 'UNAUTHORIZED',
-				message: 'You are not authorized to perform this action'
-			});
-		}
-	}
-
-	// Exécute la requête et logue les événements seulement si elle réussit
-	try {
+		// Exécute la requête et logue l'événement seulement si elle réussit
 		const result = await next({
 			ctx: {
 				session: ctx.session as Session
@@ -188,70 +179,56 @@ const isAuthed = t.middleware(async ({ next, meta, ctx }) => {
 		});
 
 		if (meta?.logEvent && result.ok) {
-			const trpcQueries = (ctx.req.query.trpc as string)?.split(',');
+			const action = actionMapping[path];
+			const payload =
+				procRawInput && typeof procRawInput === 'object'
+					? (procRawInput as Record<string, any>)
+					: {};
 
-			await Promise.all(
-				trpcQueries.map(async (query, index) => {
-					const inputObj = query.includes('get')
-						? ctx.req.query.input
-							? JSON.parse(ctx.req.query.input as string)
-							: { defaultKey: 'defaultValue' }
-						: ctx.req.body && typeof ctx.req.body === 'string'
-							? JSON.parse(ctx.req.body)
-							: ctx.req.body || { defaultKey: 'defaultValue' };
+			let entity_id: number | null = null;
+			let product_id: number | null = null;
+			let form_id: number | null = null;
 
-					const action = actionMapping[query];
-					const input = inputObj[index] !== undefined ? inputObj[index] : {};
+			if (payload.entity_id) {
+				entity_id = payload.entity_id;
+			} else if (payload.entity?.id) {
+				entity_id = payload.entity.id;
+			}
 
-					// Extraire entityId et productId
-					let entity_id: number | null = null;
-					let product_id: number | null = null;
-					let form_id: number | null = null;
+			if (payload.product_id) {
+				product_id = payload.product_id;
+			} else if (payload.product?.id) {
+				product_id = payload.product.id;
+			} else if (payload.form?.product_id) {
+				product_id = payload.form.product_id;
+			}
 
-					if (input?.json?.entity_id) {
-						entity_id = input.json.entity_id;
-					} else if (input?.json?.entity?.id) {
-						entity_id = input.json.entity.id;
-					}
+			if (payload.form_id) {
+				form_id = payload.form_id;
+			}
 
-					if (input?.json?.product_id) {
-						product_id = input.json.product_id;
-					} else if (input?.json?.product?.id) {
-						product_id = input.json.product.id;
-					} else if (input?.json?.form?.product_id) {
-						product_id = input.json.form.product_id;
-					}
-
-					if (input?.json?.form_id) {
-						form_id = input.json.form_id;
-					}
-
-					const shouldLogEvent = !(
-						query === 'button.delete' && input?.json?.shouldLogEvent === false
-					);
-
-					if (user && action && shouldLogEvent) {
-						await ctx.prisma.userEvent.create({
-							data: {
-								user_id: user.id,
-								action,
-								entity_id,
-								product_id,
-								form_id,
-								metadata: scrubSensitiveValues(input)
-							}
-						});
-					}
-				})
+			const shouldLogEvent = !(
+				path === 'button.delete' && payload.shouldLogEvent === false
 			);
+
+			const userId = sessionUser?.id ? Number(sessionUser.id) : null;
+			if (userId && action && shouldLogEvent) {
+				await ctx.prisma.userEvent.create({
+					data: {
+						user_id: userId,
+						action,
+						entity_id,
+						product_id,
+						form_id,
+						metadata: { json: scrubSensitiveValues(payload) }
+					}
+				});
+			}
 		}
 
 		return result;
-	} catch (error) {
-		// En cas d'erreur, rien n'est logué.
-		throw error;
 	}
-});
+);
 
 /**
  * Applique le plafond de la route à la clé qui vient d'être authentifiée.
