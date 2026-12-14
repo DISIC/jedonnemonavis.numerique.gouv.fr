@@ -47,7 +47,7 @@
 		"@types/node": "24.19.4",
 		"@types/react": "18.2.21",
 		"@types/react-dom": "18.2.7",
-		"bullmq": "5.73.1",
+		"bullmq": "6.7.13",
 		"dotenv": "18.0.10",
 		"eslint": "8.48.0",
 		"eslint-config-next": "15.5.29",
