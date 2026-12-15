@@ -91,6 +91,10 @@ export function hasBlockAnswer(
 	return !!(answer.answer_item_id || answer.answer_text);
 }
 
+export function hasAnyAnswer(answers: FormAnswers): boolean {
+	return Object.values(answers).some(hasBlockAnswer);
+}
+
 export function isAnswerableBlock(block: Block): boolean {
 	return !DECORATIVE_BLOCK_TYPES.includes(block.type_bloc);
 }

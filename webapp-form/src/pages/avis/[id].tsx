@@ -19,6 +19,7 @@ import {
 	DynamicAnswerData,
 	FormAnswers,
 	hasAllRequiredBlockAnswers,
+	hasAnyAnswer,
 	getInvalidEmailBlocks,
 	getPersonalDataBlocks,
 	getContactConsent,
@@ -352,6 +353,8 @@ export default function AvisPage({
 		formConfig
 	);
 
+	const hasAnswers = hasAnyAnswer(answers);
+
 	// Variante bloquante : tant qu'une donnée personnelle est présente dans un
 	// champ libre de l'étape, on ne laisse ni continuer ni envoyer. L'alerte qui
 	// nomme la donnée est rendue par `PersonalDataAlert`.
@@ -453,6 +456,7 @@ export default function AvisPage({
 											type="submit"
 											disabled={
 												!hasAllRequiredAnswers ||
+												!hasAnswers ||
 												hasPersonalDataInStep ||
 												isRateLimitReached
 											}
