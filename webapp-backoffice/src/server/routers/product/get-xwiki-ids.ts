@@ -2,7 +2,7 @@ import type { Context } from '@/src/server/trpc';
 import { z } from 'zod';
 
 export const getProductXWikiIdsInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(100),
 	page: z.number().default(1)
 });
 

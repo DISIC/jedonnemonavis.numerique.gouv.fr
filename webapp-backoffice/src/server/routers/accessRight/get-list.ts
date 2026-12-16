@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { checkRightToProceed } from '../product';
 
 export const getAccessRightListInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(100),
 	page: z.number().default(1),
 	product_id: z.number(),
 	isRemoved: z.boolean()

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 export const getAdminEntityRightListInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(1000),
 	page: z.number().default(1),
 	entity_id: z.number()
 });
