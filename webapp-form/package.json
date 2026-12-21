@@ -90,12 +90,12 @@
 		"@babel/preset-env": "7.22.15",
 		"@babel/preset-react": "7.22.15",
 		"@babel/preset-typescript": "7.22.15",
-		"@lhci/cli": "0.16.1",
+		"@lhci/cli": "0.17.0",
 		"@types/uuid": "11.0.0",
 		"eslint-config-prettier": "9.0.0",
 		"eslint-plugin-prettier": "5.5.7",
 		"husky": "9.1.7",
-		"prettier": "3.10.1",
+		"prettier": "3.10.3",
 		"prisma": "5.22.0",
 		"ts-node": "10.9.2"
 	}
