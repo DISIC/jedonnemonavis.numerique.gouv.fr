@@ -1,4 +1,5 @@
 import { Toast } from '@/src/components/ui/Toast';
+import { SIDE_MENU_CONTENT_ID } from '@/src/hooks/useHistoryFocusRestore';
 import { fr } from '@codegouvfr/react-dsfr';
 import Breadcrumb from '@codegouvfr/react-dsfr/Breadcrumb';
 import { SideMenu, SideMenuProps } from '@codegouvfr/react-dsfr/SideMenu';
@@ -139,10 +140,15 @@ const ProductLayout = ({
 					/>
 				</div>
 				<div
-					className={fr.cx(
-						'fr-col-12',
-						!hideMenu ? 'fr-col-md-9' : 'fr-col-md-12',
-						'fr-mb-12v'
+					id={SIDE_MENU_CONTENT_ID}
+					tabIndex={-1}
+					className={cx(
+						classes.content,
+						fr.cx(
+							'fr-col-12',
+							!hideMenu ? 'fr-col-md-9' : 'fr-col-md-12',
+							'fr-mb-12v'
+						)
 					)}
 				>
 					{children}
@@ -179,6 +185,11 @@ const useStyles = tss.create({
 		minHeight: '40rem',
 		[fr.breakpoints.down('md')]: {
 			minHeight: 'auto'
+		}
+	},
+	content: {
+		'&:focus': {
+			outline: 'none'
 		}
 	},
 	backToTop: {

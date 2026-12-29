@@ -10,6 +10,8 @@ import { useEffect } from 'react';
 const STORAGE_KEY = 'jdma-history-focus';
 const RESTORE_TIMEOUT_MS = 5000;
 
+export const SIDE_MENU_CONTENT_ID = 'side-menu-content';
+
 type FocusTargets = Record<string, FocusTargetDescriptor>;
 
 const readFocusTargets = (): FocusTargets => {
@@ -32,6 +34,7 @@ const isFocusLost = () =>
 export const useHistoryFocusRestore = () => {
 	useEffect(() => {
 		let isHistoryNavigation = false;
+		let isSideMenuNavigation = false;
 		let stopRestoring: (() => void) | null = null;
 
 		const restoreFocus = (descriptor: FocusTargetDescriptor) => {
@@ -64,14 +67,22 @@ export const useHistoryFocusRestore = () => {
 		const onRouteChangeStart = () => {
 			stopRestoring?.();
 			const targets = readFocusTargets();
-			const descriptor = describeFocusTarget(getActivatedControl());
+			const activatedControl = getActivatedControl();
+			isSideMenuNavigation = !!activatedControl?.closest('.fr-sidemenu');
+			const descriptor = describeFocusTarget(activatedControl);
 			if (descriptor) targets[Router.asPath] = descriptor;
 			else delete targets[Router.asPath];
 			writeFocusTargets(targets);
 		};
 
 		const onRouteChangeComplete = (url: string) => {
-			if (!isHistoryNavigation) return;
+			if (!isHistoryNavigation) {
+				if (isSideMenuNavigation)
+					document
+						.getElementById(SIDE_MENU_CONTENT_ID)
+						?.focus({ preventScroll: true });
+				return;
+			}
 			isHistoryNavigation = false;
 			const descriptor = readFocusTargets()[url];
 			if (descriptor) restoreFocus(descriptor);
