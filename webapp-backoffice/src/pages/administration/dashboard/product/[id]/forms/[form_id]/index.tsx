@@ -379,7 +379,10 @@ const ProductFormPage = (props: Props) => {
 										isAlertShown={isAlertShown}
 										setIsAlertShown={setIsAlertShown}
 										buttons={buttonResults.data}
-										isLoading={isLoadingButtons || isRefetchingButtons}
+										isLoading={
+											isLoadingButtons ||
+											(isRefetchingButtons && buttonResults.data.length === 0)
+										}
 									/>
 								)}
 								{selectedTabId === 'settings' && (

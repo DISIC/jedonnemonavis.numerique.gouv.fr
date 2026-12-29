@@ -11,7 +11,7 @@ import Alert from '@codegouvfr/react-dsfr/Alert';
 import Button from '@codegouvfr/react-dsfr/Button';
 import { RightAccessStatus } from '@prisma/client';
 import { useRouter } from 'next/router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { tss } from 'tss-react/dsfr';
 import NoButtonsPanel from '../../Pannels/NoButtonsPanel';
 import { ButtonModalType } from '../../ProductButton/interface';
@@ -46,19 +46,13 @@ const LinksTab = ({
 	const router = useRouter();
 	const { cx, classes } = useStyles();
 
-	const isLinkCreated = useMemo(
-		() => !!(router.query.linkCreated as string | undefined),
-		[router.query.linkCreated]
-	);
-
-	const isLinkUpdated = useMemo(
-		() => !!(router.query.linkUpdated as string | undefined),
-		[router.query.linkUpdated]
-	);
+	const createButtonRef = useRef<HTMLButtonElement>(null);
+	const [savedLink, setSavedLink] = useState<'created' | 'updated'>();
 
 	useEffect(() => {
 		if (router.query.linkCreated || router.query.linkUpdated) {
 			const { linkCreated, linkUpdated, ...restQuery } = router.query;
+			setSavedLink(linkUpdated ? 'updated' : 'created');
 			router.replace(
 				{
 					pathname: router.pathname,
@@ -69,6 +63,12 @@ const LinksTab = ({
 			);
 		}
 	}, [router.query]);
+
+	useEffect(() => {
+		if (isLoading || !(savedLink || isAlertShown)) return;
+		if (document.activeElement === document.body)
+			createButtonRef.current?.focus();
+	}, [isLoading, savedLink, isAlertShown]);
 
 	if (isLoading) {
 		return (
@@ -105,6 +105,7 @@ const LinksTab = ({
 			>
 				{ownRight === 'carrier_admin' && !form.isDeleted && (
 					<Button
+						ref={createButtonRef}
 						priority="secondary"
 						iconId="fr-icon-add-line"
 						iconPosition="right"
@@ -119,16 +120,17 @@ const LinksTab = ({
 				)}
 			</div>
 
-			{(isLinkCreated || isLinkUpdated) && !isAlertShown ? (
+			{savedLink && !isAlertShown ? (
 				<div role="alert" className={fr.cx('fr-col-12', 'fr-mt-6v')}>
 					<Alert
+						key="saved"
 						title={
-							isLinkUpdated
+							savedLink === 'updated'
 								? 'Votre lien d’intégration a été modifié avec succès !'
 								: 'Votre lien d’intégration a été créé avec succès !'
 						}
 						description={
-							isLinkUpdated
+							savedLink === 'updated'
 								? 'Pensez à mettre à jour votre intégration sur votre site si nécessaire.'
 								: 'Pensez à le coller sur votre site pour rendre votre formulaire visible aux usagers'
 						}
@@ -140,6 +142,7 @@ const LinksTab = ({
 			) : (
 				<div role="alert" className={fr.cx('fr-col-12', 'fr-mt-6v')}>
 					<Alert
+						key="closed"
 						description={alertText}
 						severity="success"
 						small
