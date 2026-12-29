@@ -17,6 +17,7 @@ import { tss } from 'tss-react/dsfr';
 interface Props {
 	modal: CustomModalProps;
 	entity?: Entity;
+	defaultName?: string;
 	onSubmit: (entity?: Entity) => void;
 	onConceal?: () => void;
 }
@@ -36,7 +37,7 @@ const focusField = (name: keyof FormValues) => {
 };
 
 const EntityModal = (props: Props) => {
-	const { modal, entity } = props;
+	const { modal, entity, defaultName = '' } = props;
 	const { cx, classes } = useStyles();
 
 	const {
@@ -117,9 +118,9 @@ const EntityModal = (props: Props) => {
 		if (entity) {
 			reset({ ...entity });
 		} else {
-			reset({ name: '', acronym: '' });
+			reset({ name: defaultName, acronym: '' });
 		}
-	}, [entity]);
+	}, [entity, defaultName]);
 
 	useIsModalOpen(modal, {
 		onConceal: () => {
