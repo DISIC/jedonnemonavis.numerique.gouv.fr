@@ -729,6 +729,11 @@ export const getServerSideProps: GetServerSideProps<{
 	if (product && product.status !== 'archived') {
 		if (isButtonDeleted) {
 			res.statusCode = 404;
+		} else if (!isPreview && !isWidget) {
+			res.setHeader(
+				'Cache-Control',
+				'public, s-maxage=60, stale-while-revalidate=300'
+			);
 		}
 
 		return {

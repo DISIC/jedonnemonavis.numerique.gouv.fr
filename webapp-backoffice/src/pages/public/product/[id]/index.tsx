@@ -62,6 +62,11 @@ export const getServerSideProps: GetServerSideProps = async context => {
 		};
 	}
 
+	context.res.setHeader(
+		'Cache-Control',
+		'public, s-maxage=300, stale-while-revalidate=600'
+	);
+
 	return {
 		props: {
 			product: JSON.parse(JSON.stringify(product)),

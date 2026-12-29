@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 export const getDomainListInputSchema = z.object({
-	numberPerPage: z.number(),
+	numberPerPage: z.number().int().min(0).max(100),
 	page: z.number().default(1),
 	sort: z.string().optional(),
 	search: z.string().optional()

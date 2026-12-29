@@ -71,7 +71,17 @@ export const authOptions: NextAuthOptions = {
 	callbacks: {
 		async session({ session, token }) {
 			const user = token.email
-				? await prisma.user.findUnique({ where: { email: token.email } })
+				? await prisma.user.findUnique({
+						where: { email: token.email },
+						select: {
+							id: true,
+							role: true,
+							firstName: true,
+							lastName: true,
+							email: true,
+							active: true
+						}
+					})
 				: null;
 
 			if (!user?.active) throw new Error('ACCOUNT_DISABLED');
