@@ -414,33 +414,23 @@ export const capitalizeFirstLetter = (str: string): string => {
 	return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-export const createFilterOptionsWithArgument =
-	(includeCreateOption: boolean) =>
-	(
-		options: { label: string; value?: number }[],
-		state: { inputValue: string }
-	) =>
-		autocompleteFilterOptions(options, state, includeCreateOption);
-
-export const autocompleteFilterOptions = (
-	options: { label: string; value?: number }[],
-	{ inputValue }: { inputValue: string },
-	includeCreateOption: boolean = false
-) => {
-	const filteredOptions = matchSorter(options, inputValue.trim(), {
+export const autocompleteFilterOptions = <T extends { label: string }>(
+	options: T[],
+	{ inputValue }: { inputValue: string }
+) =>
+	matchSorter(options, inputValue.trim(), {
 		keys: [item => item.label],
 		threshold: matchSorter.rankings.CONTAINS
 	}).slice(0, 4);
 
-	if (includeCreateOption) {
-		return [
-			...filteredOptions,
-			{ label: 'Créer une nouvelle organisation', value: -1 }
-		];
-	}
-
-	return filteredOptions;
-};
+export const mergeRefs =
+	<T>(...refs: (React.Ref<T> | undefined)[]) =>
+	(element: T | null) => {
+		refs.forEach(ref => {
+			if (typeof ref === 'function') ref(element);
+			else if (ref) (ref as React.MutableRefObject<T | null>).current = element;
+		});
+	};
 
 export const getDatesByShortCut = (shortcutDateSelected: string) => {
 	const now = new Date();

@@ -1,11 +1,9 @@
 import { CustomModalProps } from '@/src/types/custom';
-import { createFilterOptionsWithArgument } from '@/src/utils/tools';
 import { trpc } from '@/src/utils/trpc';
 import { fr } from '@codegouvfr/react-dsfr';
 import { Input } from '@codegouvfr/react-dsfr/Input';
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
-import Autocomplete from '@mui/material/Autocomplete';
-import { useAutocompleteCreateButton } from '@/src/components/ui/AutocompleteCreatePaper';
+import EntityAutocomplete from '@/src/components/dashboard/Entity/EntityAutocomplete';
 import { Entity, Product } from '@prisma/client';
 import { useRouter } from 'next/router';
 import React, { useEffect, useRef } from 'react';
@@ -25,15 +23,17 @@ interface Props {
 	onSubmit: () => void;
 	onTitleChange?: (title: string) => void;
 	allowCreateEntity: boolean;
-	onNewEntity: () => void;
+	onNewEntity: (name: string) => void;
 	newCreatedEntity?: Entity;
 }
 
 type FormValues = Omit<Product, 'id' | 'created_at' | 'updated_at'>;
 
+const ENTITY_INPUT_ID = 'entity-select-autocomplete';
+
 const FIELDS_FOCUS_ORDER: { name: keyof FormValues; selector: string }[] = [
 	{ name: 'title', selector: '#product-form input[name="title"]' },
-	{ name: 'entity_id', selector: '#entity-select-autocomplete' }
+	{ name: 'entity_id', selector: `#${ENTITY_INPUT_ID}` }
 ];
 
 const ProductModal = (props: Props) => {
@@ -48,10 +48,6 @@ const ProductModal = (props: Props) => {
 		newCreatedEntity
 	} = props;
 	const { cx, classes } = useStyles();
-	const { autocompleteProps: createEntityProps } = useAutocompleteCreateButton({
-		onCreate: allowCreateEntity ? onNewEntity : undefined,
-		createLabel: 'Créer une nouvelle organisation'
-	});
 	const [search, _] = React.useState<string>('');
 	const [debouncedSearch] = useDebounceValue(search, 500);
 	const router = useRouter();
@@ -239,82 +235,28 @@ const ProductModal = (props: Props) => {
 						}}
 					/>
 				</div>
-				<div className={fr.cx('fr-input-group')}>
-					<label
-						htmlFor={'entity-select-autocomplete'}
-						className={fr.cx('fr-label', 'fr-mb-1w')}
-					>
-						Organisation <span className={cx(classes.asterisk)}>*</span>
-					</label>
-					{!isLoadingEntities && entityOptions.length > 0 && (
-						<Controller
-							name="entity_id"
-							control={control}
-							rules={{ required: 'Ce champ est obligatoire' }}
-							render={({ field: { onChange, value, name } }) => {
-								useEffect(() => {
-									onChange(selectedEntityValue);
-								}, [selectedEntityValue]);
-								return (
-									<Autocomplete
-										disablePortal
-										id="entity-select-autocomplete"
-										noOptionsText="Aucune organisation trouvée"
-										sx={{ width: '100%' }}
-										options={entityOptions}
-										{...createEntityProps}
-										filterOptions={createFilterOptionsWithArgument(false)}
-										onChange={(_, optionSelected) => {
-											setSelectedEntityValue(optionSelected?.value);
-										}}
-										isOptionEqualToValue={option => option.value === value}
-										defaultValue={entityOptions.find(
-											option => option.value === selectedEntityValue
-										)}
-										value={
-											selectedEntityValue
-												? entityOptions.find(
-														option => option.value === selectedEntityValue
-													)
-												: { label: '', value: undefined }
-										}
-										renderInput={params => (
-											<div
-												ref={params.InputProps.ref}
-												className={fr.cx(
-													'fr-input-group',
-													errors[name] ? 'fr-input-group--error' : undefined
-												)}
-											>
-												<input
-													{...params.inputProps}
-													className={cx(
-														params.inputProps.className,
-														fr.cx('fr-input'),
-														errors[name] ? 'fr-input--error' : undefined
-													)}
-													placeholder="Rechercher une organisation"
-													type="search"
-													required
-												/>
-												{errors[name] && (
-													<p className={fr.cx('fr-error-text')}>
-														{errors[name]?.message}
-													</p>
-												)}
-											</div>
-										)}
-										renderOption={(props, option) => (
-											<li {...props} className={fr.cx('fr-p-3v')}>
-												{option.label}
-											</li>
-										)}
-									/>
-								);
-							}}
-						/>
-					)}
-				</div>
+				{!isLoadingEntities && entityOptions.length > 0 && (
+					<Controller
+						name="entity_id"
+						control={control}
+						rules={{ required: 'Ce champ est obligatoire' }}
+						render={({ field: { onChange, name } }) => {
+							useEffect(() => {
+								onChange(selectedEntityValue);
+							}, [selectedEntityValue]);
+							return (
+								<EntityAutocomplete
+									id={ENTITY_INPUT_ID}
+									options={entityOptions}
+									value={selectedEntityValue}
+									onChange={setSelectedEntityValue}
+									onCreate={allowCreateEntity ? onNewEntity : undefined}
+									errorMessage={errors[name]?.message}
+								/>
+							);
+						}}
+					/>
+				)}
 			</form>
 		</modal.Component>
 	);
@@ -323,9 +265,6 @@ const ProductModal = (props: Props) => {
 const useStyles = tss.withName({ ProductModal }).create(() => ({
 	asterisk: {
 		color: fr.colors.decisions.text.default.error.default
-	},
-	autocomplete: {
-		width: '100%'
 	}
 }));
 export default ProductModal;

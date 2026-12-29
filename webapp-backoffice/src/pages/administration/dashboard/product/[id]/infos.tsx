@@ -56,6 +56,7 @@ const ProductInformationPage = (props: Props) => {
 	const [entityCreated, setEntityCreated] = React.useState<
 		Entity | undefined
 	>();
+	const [newEntityName, setNewEntityName] = React.useState<string>();
 	const [productTitle, setProductTitle] = React.useState<string>('');
 
 	const { data: entityResult, isLoading: isLoadingEntity } =
@@ -83,6 +84,7 @@ const ProductInformationPage = (props: Props) => {
 
 	const handleSubmit = async (newEntity?: Entity) => {
 		setEntityCreated(newEntity);
+		setNewEntityName(undefined);
 		editProductModal.open();
 	};
 
@@ -133,7 +135,8 @@ const ProductInformationPage = (props: Props) => {
 				product={product}
 				onSubmit={() => router.replace(router.asPath)}
 				allowCreateEntity={true}
-				onNewEntity={() => {
+				onNewEntity={name => {
+					setNewEntityName(name);
 					editProductModal.close();
 					entityModal.open();
 				}}
@@ -141,6 +144,7 @@ const ProductInformationPage = (props: Props) => {
 			/>
 			<EntityModal
 				modal={entityModal}
+				defaultName={newEntityName}
 				onSubmit={newEntity => handleSubmit(newEntity)}
 			/>
 
