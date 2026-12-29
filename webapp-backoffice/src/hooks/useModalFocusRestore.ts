@@ -1,3 +1,7 @@
+import {
+	getActivatedControl,
+	isFocusable
+} from '@/src/utils/activated-control';
 import { useEffect } from 'react';
 
 const DISCLOSE_EVENT = 'dsfr.disclose';
@@ -6,11 +10,6 @@ const MODAL_SELECTOR = '.fr-modal';
 // A modal opened right after another one closed (e.g. a search modal that
 // opens a details modal) inherits the trigger of the modal that just closed.
 const CHAINED_MODAL_DELAY_MS = 1000;
-
-const isFocusable = (el: HTMLElement) =>
-	el.isConnected &&
-	!el.closest('[inert], [aria-hidden="true"], .fr-hidden') &&
-	el.getClientRects().length > 0;
 
 /**
  * Restores focus to the element that opened a DSFR modal once it is closed
@@ -37,7 +36,7 @@ export const useModalFocusRestore = () => {
 			const modal = getModal(event);
 			if (!modal) return;
 
-			const active = document.activeElement;
+			const active = getActivatedControl();
 			let trigger: HTMLElement | null =
 				active instanceof HTMLElement &&
 				active !== document.body &&

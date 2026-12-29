@@ -1,3 +1,4 @@
+import { getActivatedControl } from '@/src/utils/activated-control';
 import {
 	describeFocusTarget,
 	findFocusTarget,
@@ -63,7 +64,7 @@ export const useHistoryFocusRestore = () => {
 		const onRouteChangeStart = () => {
 			stopRestoring?.();
 			const targets = readFocusTargets();
-			const descriptor = describeFocusTarget(document.activeElement);
+			const descriptor = describeFocusTarget(getActivatedControl());
 			if (descriptor) targets[Router.asPath] = descriptor;
 			else delete targets[Router.asPath];
 			writeFocusTargets(targets);

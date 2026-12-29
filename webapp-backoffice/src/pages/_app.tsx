@@ -12,6 +12,7 @@ import React, { ReactNode } from 'react';
 import { createEmotionSsrAdvancedApproach } from 'tss-react/next';
 import { AuthProvider } from '../contexts/AuthContext';
 import { useJdmaWidget } from '../hooks/useJdmaWidget';
+import { trackClickedControl } from '../utils/activated-control';
 import { useHistoryFocusRestore } from '../hooks/useHistoryFocusRestore';
 import { useModalFocusRestore } from '../hooks/useModalFocusRestore';
 import { FiltersContextProvider } from '../contexts/FiltersContext';
@@ -96,6 +97,7 @@ function App({ Component, pageProps }: AppProps) {
 	}, []);
 
 	useJdmaWidget(!isAdminDashboard);
+	React.useEffect(trackClickedControl, []);
 	useModalFocusRestore();
 	useHistoryFocusRestore();
 
